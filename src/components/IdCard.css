@@ -3,17 +3,16 @@
   align-self: start;
   justify-self: center;
   width: min(280px, 100%);
-  aspect-ratio: 280 / 685;
-  margin-top: calc(-1 * var(--sec-pad));
+  /* Center the rounded strap ends on the 18px About label. */
+  margin-top: 9px;
   container-type: inline-size;
   pointer-events: none;
   z-index: 1;
 }
 
 .id-strap {
-  position: absolute;
-  /* End the SVG 20 units below the slot so the hook and its shadow fit. */
-  bottom: calc(100cqw * (430 - 30 - 20) / 280);
+  position: relative;
+  display: block;
   width: 100%;
   overflow: visible;
   z-index: 1;
@@ -21,12 +20,12 @@
 }
 
 .id-badge {
-  position: absolute;
-  bottom: 0;
+  position: relative;
   width: 100%;
   aspect-ratio: 280 / 430;
   /* The 280 × 430 sleeve pivots at the recessed slot, 30 units below the top. */
   --slot-y: calc(100cqw * 30 / 280);
+  margin-top: calc(-1 * var(--slot-y));
   --rim: 10cqw;
   transform-origin: 50% var(--slot-y);
   perspective: 1200px;

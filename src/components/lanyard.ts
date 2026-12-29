@@ -1,5 +1,13 @@
 import { playSound } from "../lib/interfaceSounds";
 
+export const strapLength = 242;
+const claspLength = 75;
+export const restingPivotY = strapLength + claspLength;
+
+export function cordPath(side: -1 | 1, x = 0, y = strapLength, bend = 0) {
+  return `M${side * 107} 0 Q${side * 66 + x * .35 + bend} ${y * .56} ${x} ${y}`;
+}
+
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 const swingLimit = () => window.innerWidth < 600 ? .54 : 1.53;
 
@@ -36,18 +44,18 @@ export function attachLanyard(stage: HTMLDivElement) {
 
   function render() {
     // The SVG is 280 units wide. Its 75-unit clasp ends at the sleeve's pivot.
-    const x = -210 * Math.sin(strap);
-    const y = 210 * Math.cos(strap);
+    const x = -strapLength * Math.sin(strap);
+    const y = strapLength * Math.cos(strap);
     const twist = .4 * angle + .6 * strap;
-    const pivotX = x - 75 * Math.sin(twist);
-    const pivotY = y + 75 * Math.cos(twist);
+    const pivotX = x - claspLength * Math.sin(twist);
+    const pivotY = y + claspLength * Math.cos(twist);
     const bend = clamp(strapSpeed * 24, 35);
-    left.setAttribute("d", `M-107 0 Q${-66 + x * .35 + bend} ${y * .56} ${x} ${y}`);
-    right.setAttribute("d", `M107 0 Q${66 + x * .35 + bend} ${y * .56} ${x} ${y}`);
+    left.setAttribute("d", cordPath(-1, x, y, bend));
+    right.setAttribute("d", cordPath(1, x, y, bend));
     clasp.setAttribute("transform", `translate(${x} ${y}) rotate(${twist * 180 / Math.PI})`);
 
     const yaw = clamp(speed * .12 + (angle - strap) * .15, .45);
-    badge.style.transform = `translate(${pivotX / 2.8}%, ${(pivotY - 285) / 4.3}%) rotate(${angle}rad) rotateY(${yaw}rad)`;
+    badge.style.transform = `translate(${pivotX / 2.8}%, ${(pivotY - restingPivotY) / 4.3}%) rotate(${angle}rad) rotateY(${yaw}rad)`;
     badge.style.setProperty("--shine", `${50 + yaw * 120 + angle * 24}%`);
     // Keep the cast shadow pointing down and right as the insert rotates.
     const light = .87 - angle;

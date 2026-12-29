@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PERSONAL_INFO as person } from "../data/portfolioData";
-import { attachLanyard } from "./lanyard";
+import { attachLanyard, cordPath, restingPivotY, strapLength } from "./lanyard";
 import { playSound } from "../lib/interfaceSounds";
 import "./IdCard.css";
 
@@ -17,7 +17,7 @@ const highlights = [
 
 function Lanyard() {
   return (
-    <svg className="id-strap" viewBox="-140 0 280 305" aria-hidden="true">
+    <svg className="id-strap" viewBox={`-140 0 280 ${restingPivotY}`} aria-hidden="true">
       <defs>
         <linearGradient id="clasp-steel">
           <stop stopColor="#434343" />
@@ -29,10 +29,10 @@ function Lanyard() {
         </linearGradient>
       </defs>
       <g fill="none" stroke="var(--ink-2)" strokeWidth="16" strokeLinecap="round">
-        <path data-cord="left" d="M-107 0 Q-66 117 0 210" />
-        <path data-cord="right" d="M107 0 Q66 117 0 210" />
+        <path data-cord="left" d={cordPath(-1)} />
+        <path data-cord="right" d={cordPath(1)} />
       </g>
-      <g data-clasp="" transform="translate(0 210)" fill="url(#clasp-steel)" stroke="#666">
+      <g data-clasp="" transform={`translate(0 ${strapLength})`} fill="url(#clasp-steel)" stroke="#666">
         <rect x="-13" y="2" width="26" height="23" rx="5" fill="none" strokeWidth="5" />
         <rect x="-13" y="2" width="26" height="23" rx="5" fill="none" stroke="url(#clasp-steel)" strokeWidth="3" />
         <rect x="-9" y="-9" width="18" height="27" rx="3" fill="#202020" stroke="#181818" />
