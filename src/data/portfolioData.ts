@@ -35,24 +35,22 @@ export interface Project {
 
 export interface ExperienceItem {
   id: string;
-  year: string;
   period: string;
-  role: string;
   company: string;
-  location: string;
-  kind: "Experience" | "Education";
+  logo: string;
+  role: string;
+  kind: "Current role" | "Internship" | "Education";
+  result: Pick<Achievement, "num" | "suffix" | "label">;
   bullets: string[];
-  techStack?: string[];
+  techStack: string[];
 }
 
 export interface Achievement {
-  id: string;
   label: string;
-  cap: string;
-  detail: string;
   num: string;
-  suffix?: string;
-  techStack?: string[];
+  suffix: string;
+  source: string;
+  href: string;
 }
 
 export const PERSONAL_INFO = {
@@ -495,105 +493,61 @@ export const PROJECTS_LIST: Project[] = [
   },
 ];
 
+const pageSpeed = { num: "40", suffix: "%", label: "faster page loads" };
+const responseTime = { num: "30", suffix: "%", label: "lower API latency" };
+
 export const EXPERIENCE_LIST: ExperienceItem[] = [
   {
-    id: "exp-msit",
-    year: "2021",
-    period: "Dec 2021 — May 2025",
-    role: "B.Tech in Electronics & Communication Engineering",
-    company: "Maharaja Surajmal Institute of Technology (MSIT)",
-    location: "Delhi, India",
-    kind: "Education",
+    id: "exp-mapmyindia",
+    period: "Jul 2025 — Present",
+    company: PERSONAL_INFO.currentCompany,
+    logo: "/organizations/mapmyindia.jpg",
+    role: "Associate Software Developer",
+    kind: "Current role",
+    result: pageSpeed,
     bullets: [
-      "Graduated with 7.9 CGPA, focusing on signal processing, embedded systems, and core computer science fundamentals.",
-      "Solved 600+ problems across LeetCode and GeeksforGeeks, cultivating deep algorithmic problem-solving capabilities in C++ and Python.",
+      "Optimized frontend and backend pipelines to load pages faster and reduce server errors.",
+      "Used Redis to cache frequently requested data and queue background tasks, reducing the load on relational databases.",
+      "Added input validation and error handling to make services more resilient.",
     ],
-    techStack: ["C++", "Python", "SQL"],
+    techStack: ["Node.js", "Redis", "PostgreSQL", "TypeScript", "Apache Kafka"],
   },
   {
     id: "exp-comely",
-    year: "2025",
     period: "Jan 2025 — May 2025",
+    company: "Comely Enterprises",
+    logo: "/organizations/comely-enterprises.jpg",
     role: "Full Stack Developer Intern",
-    company: "Comely Enterprises Pvt. Ltd.",
-    location: "Delhi, India",
-    kind: "Experience",
+    kind: "Internship",
+    result: responseTime,
     bullets: [
-      "Built and maintained scalable cross-platform web and mobile applications using Angular, AngularJS, React Native, Express.js, Redis, and MySQL.",
-      "Improved development team delivery efficiency by 25% through modular, reusable component patterns.",
-      "Designed and deployed secure RESTful APIs with Node.js and Express.js, reducing response times by 30% and ensuring high reliability under concurrent load.",
+      "Reduced response times for Node.js and Express APIs with Redis caching and database indexing.",
+      "Built web and mobile apps with Angular, AngularJS and React Native.",
+      "Improved team delivery efficiency by 25% by making components reusable across features.",
     ],
     techStack: ["Angular", "React Native", "Express.js", "Redis", "MySQL", "Node.js"],
   },
   {
-    id: "exp-mapmyindia",
-    year: "2025",
-    period: "July 2025 — Present",
-    role: "Associate Software Developer",
-    company: "MapmyIndia",
-    location: "Delhi, India",
-    kind: "Experience",
+    id: "exp-msit",
+    period: "Dec 2021 — May 2025",
+    company: "MSIT Delhi",
+    logo: "/organizations/msit.png",
+    role: PERSONAL_INFO.educationDegree,
+    kind: "Education",
+    result: { num: PERSONAL_INFO.cgpa, suffix: "", label: "CGPA" },
     bullets: [
-      "Applied security best practices including input validation, error handling, and modular architecture to improve system resilience and code maintainability.",
-      "Optimized frontend and backend pipelines, achieving 40% faster page loads and dramatically reducing server error rates.",
-      "Implemented Redis for temporary data caching and asynchronous task queuing, offloading query load from core relational databases.",
+      `Studied signal processing, embedded systems and computer science at ${PERSONAL_INFO.educationSchool}.`,
+      `Solved ${PERSONAL_INFO.dsaCount} problems on LeetCode and GeeksforGeeks using C++ and Python.`,
     ],
-    techStack: ["Node.js", "Redis", "PostgreSQL", "TypeScript", "Apache Kafka"],
+    techStack: ["C++", "Python", "SQL"],
   },
 ];
 
 export const ACHIEVEMENTS_LIST: Achievement[] = [
-  {
-    id: "ach-1",
-    label: "DSA Problems Solved",
-    cap: "Algorithmic Foundation",
-    detail: "LeetCode & GFG: Graphs, Dynamic Programming, Trees & Systems",
-    num: "600",
-    suffix: "+",
-    techStack: ["C++", "Python"],
-  },
-  {
-    id: "ach-2",
-    label: "Page Load Speedup",
-    cap: "MapmyIndia Pipelines",
-    detail: "Optimized frontend & backend pipelines with 40% faster load times",
-    num: "40",
-    suffix: "%",
-    techStack: ["Node.js", "Redis"],
-  },
-  {
-    id: "ach-3",
-    label: "Message Durability",
-    cap: "RabbitMQ Event Architecture",
-    detail: "Circuit breakers, retry mechanisms and Dead Letter Queues",
-    num: "99.9",
-    suffix: "%",
-    techStack: ["RabbitMQ", "Docker"],
-  },
-  {
-    id: "ach-4",
-    label: "Latency Reduction",
-    cap: "Comely Enterprises APIs",
-    detail: "Optimized RESTful services, Redis caching and query indexing",
-    num: "30",
-    suffix: "%",
-    techStack: ["Express.js", "MySQL"],
-  },
-  {
-    id: "ach-5",
-    label: "Autonomous Agents",
-    cap: "DevAgent Architecture",
-    detail: "Supervisor, Planner, Coder & Reviewer coordinated via LangGraph",
-    num: "4",
-    techStack: ["LangGraph", "Python"],
-  },
-  {
-    id: "ach-6",
-    label: "Sliding-Window Protection",
-    cap: "KuKu Fun Messaging Rate Limit",
-    detail: "30 DMs per 10-second window Redis limiter with Kafka streaming",
-    num: "30",
-    suffix: "/10s",
-    techStack: ["Redis", "Apache Kafka", "Socket.IO"],
-  },
+  { ...pageSpeed, source: PERSONAL_INFO.currentCompany, href: "#exp-mapmyindia" },
+  { ...responseTime, source: "Comely Enterprises", href: "#exp-comely" },
+  { label: "message durability at peak traffic", num: "99.9", suffix: "%", source: "API Monitoring", href: "#project-api-monitoring" },
+  { label: "problems solved", num: PERSONAL_INFO.dsaCount.replace("+", ""), suffix: "+", source: "LeetCode & GeeksforGeeks", href: "#exp-msit" },
+  { label: "agents coordinated by LangGraph", num: "4", suffix: "", source: "DevAgent", href: "#project-devagent" },
+  { label: "message limit per user", num: "30", suffix: "/10s", source: "KuKu Fun", href: "#project-kuku-fun" },
 ];
