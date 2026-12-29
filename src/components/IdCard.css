@@ -12,10 +12,12 @@
 
 .id-strap {
   position: absolute;
+  /* End the SVG 20 units below the slot so the hook and its shadow fit. */
+  bottom: calc(100cqw * (430 - 30 - 20) / 280);
   width: 100%;
   overflow: visible;
   z-index: 1;
-  filter: drop-shadow(22px 17px 4px rgb(30 25 20 / 15%));
+  filter: drop-shadow(3px 4px 2px rgb(30 25 20 / 18%));
 }
 
 .id-badge {
@@ -23,7 +25,10 @@
   bottom: 0;
   width: 100%;
   aspect-ratio: 280 / 430;
-  transform-origin: 50% 6.9767%;
+  /* The 280 × 430 sleeve pivots at the recessed slot, 30 units below the top. */
+  --slot-y: calc(100cqw * 30 / 280);
+  --rim: 10cqw;
+  transform-origin: 50% var(--slot-y);
   perspective: 1200px;
   user-select: none;
   -webkit-user-select: none;
@@ -32,7 +37,7 @@
 .id-badge button {
   position: absolute;
   inset: 0;
-  border-radius: 7cqw;
+  border-radius: var(--rim);
   pointer-events: auto;
   cursor: grab;
   touch-action: pan-y pinch-zoom;
@@ -44,16 +49,16 @@
 }
 
 .id-badge button:focus-visible {
-  outline: 2px solid #1526ce;
+  outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
 
 .id-sleeve {
   position: absolute;
   inset: 0;
-  border: 1px solid rgb(115 116 122 / 32%);
-  border-radius: 7cqw;
-  background: linear-gradient(115deg, #ffffffb8, #ffffff29 48%, #eceff352);
+  border: 1px solid rgb(94 82 68 / 27%);
+  border-radius: var(--rim);
+  background: linear-gradient(115deg, #ffffffb8, #ffffff29 48%, #e4e1db52);
   box-shadow: inset 1px 1px 2px white, inset -2px -2px 2px #9993,
     0 2px 3px #24242417, var(--cast, 32px 38px 8px) rgb(37 31 24 / 16%);
   transform-style: preserve-3d;
@@ -68,20 +73,18 @@
   content: "";
   position: absolute;
   inset: 1.8cqw;
-  border-radius: 5cqw;
-  border: 1px solid #90909038;
+  border-radius: calc(var(--rim) - 1.8cqw);
+  border: 1px solid rgb(94 82 68 / 17%);
   box-shadow: inset 1px 1px 1px #fff, 1px 1px 1px #fffb;
 }
 
 .id-header {
   position: absolute;
-  inset: 0 2cqw auto;
-  height: 22cqw;
+  inset: -1px 2cqw auto;
+  height: calc(2 * var(--slot-y));
   display: flex;
   align-items: center;
   justify-content: space-around;
-  border-bottom: 1.6cqw double #a6a6a64d;
-  box-shadow: 0 1px 0 #fffe;
 }
 
 .id-header::before,
@@ -93,28 +96,30 @@
   height: 8.5cqw;
   border-radius: 99px;
   background: var(--paper);
-  border: 1px solid #b3b3b36e;
-  box-shadow: inset 0 2px 2px #3332, 0 1px 1px white;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 2px 2px rgb(57 44 32 / 15%), 0 1px 1px white;
 }
 
 .id-header span {
-  width: 24cqw;
-  height: 5cqw;
+  width: 20cqw;
+  height: 5.5cqw;
+  background: radial-gradient(ellipse at 50% 0, #71695f 0, #d0cbc2 40%, var(--paper) 75%);
+  box-shadow: inset 0 2px 3px rgb(57 44 32 / 38%), 0 2px 1px white;
 }
 
 .id-front,
 .id-back {
   position: absolute;
-  inset: 25cqw 4.5cqw 4.5cqw;
-  background: linear-gradient(147deg, #fcfcfc, #f3f3f4 70%, #fafafa);
-  border-radius: 1cqw;
-  box-shadow: 0 1px 3px #2828281c;
+  inset: 21cqw 4.5cqw 4.5cqw;
+  background: linear-gradient(147deg, var(--card), var(--paper) 73%, #fffdf9);
+  border-radius: calc(var(--rim) - 4.5cqw);
+  box-shadow: var(--hair), 0 1px 3px rgb(57 44 32 / 10%);
   backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: "Times New Roman", Times, serif;
-  color: #090909;
+  font-family: var(--nf-sans), sans-serif;
+  color: var(--ink);
   padding: 9cqw 6cqw 6cqw;
   transform: translateZ(1px);
 }
@@ -123,21 +128,24 @@
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: linear-gradient(110deg, transparent 29%, #fff2 47%, transparent 61%);
   background-size: 250% 100%;
   background-position: var(--shine, 0%) center;
 }
 
 .id-name {
-  font-size: 28cqw;
-  letter-spacing: -.08em;
-  line-height: .67;
+  font-family: var(--nf-serif), Georgia, serif;
+  font-size: 30cqw;
+  letter-spacing: -.045em;
+  line-height: .82;
   margin-left: -.04em;
 }
 
 .id-name span {
   display: block;
-  color: #1422d7;
+  color: var(--accent);
+  font-style: italic;
 }
 
 .id-details {
@@ -147,7 +155,12 @@
 }
 
 .id-details p:nth-child(odd) {
-  font-style: italic;
+  font-family: var(--nf-mono), monospace;
+  font-size: 3.6cqw;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--mute);
+  margin-bottom: 1.2cqw;
 }
 
 .id-details p:nth-child(3) {
@@ -158,35 +171,38 @@
   display: flex;
   gap: 1.4cqw;
   margin-top: 1.5cqw;
-  color: white;
-  font-size: 4cqw;
+  color: var(--card);
+  font-size: 3.8cqw;
+  font-weight: 500;
 }
 
 .id-tags span {
-  background: #111;
+  background: var(--ink);
   border-radius: 99px;
-  padding: 0 3cqw;
+  padding: .8cqw 2.6cqw;
 }
 
 .id-tags span:nth-child(2) {
-  background: #c01c11;
+  background: var(--soft);
+  color: var(--ink);
 }
 
 .id-tags span:last-child {
-  background: #36239c;
+  background: var(--accent);
 }
 
 .id-back {
   transform: rotateY(180deg) translateZ(1px);
-  font-size: 4.5cqw;
-  line-height: 1.25;
+  font-size: 4.15cqw;
+  line-height: 1.3;
 }
 
 .id-profile {
   display: flex;
   align-items: center;
   gap: 4cqw;
-  font-size: 8cqw;
+  font-family: var(--nf-serif), Georgia, serif;
+  font-size: 9cqw;
   letter-spacing: -.05em;
 }
 
@@ -199,7 +215,8 @@
 
 .id-profile small {
   display: block;
-  font-size: 4.5cqw;
+  font: 3.8cqw var(--nf-sans), sans-serif;
+  color: var(--mute);
   letter-spacing: 0;
 }
 
@@ -212,18 +229,12 @@
 
 .id-back li::marker,
 .id-back > p {
-  color: #1422d7;
+  color: var(--accent);
 }
 
 @media (max-width: 1023px) {
   .id-stage {
     margin: 1rem 0 3rem;
-    aspect-ratio: 280 / 585;
-  }
-
-  .id-strap {
-    bottom: 68.376%;
-    clip-path: inset(35.09% -100% -50%);
   }
 }
 
