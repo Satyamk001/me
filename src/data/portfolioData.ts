@@ -16,7 +16,7 @@ interface FlowNode {
 type FlowRow = [FlowNode] | [FlowNode, FlowNode];
 
 export interface Project {
-  id: string;
+  id: "devagent" | "company-docs-assistant" | "kuku-fun" | "api-monitoring";
   num: string;
   title: string;
   kicker: string;
@@ -24,8 +24,13 @@ export interface Project {
   features: string[];
   techStack: string[];
   flow: [FlowRow, FlowRow, FlowRow];
-  githubUrl?: string;
-  liveUrl?: string;
+  source?: { label: string; url: string };
+  study: {
+    problem: string;
+    decision: string;
+    challenge: string;
+    outcome: string;
+  };
 }
 
 export interface ExperienceItem {
@@ -385,7 +390,13 @@ export const PROJECTS_LIST: Project[] = [
       [{ label: "Planner", icon: "Multi-agent systems" }, { label: "Coder", icon: "Tool calling" }],
       [{ label: "Test & review", icon: "pytest" }],
     ],
-    githubUrl: "https://github.com/satyamk001",
+    source: { label: "Agent source", url: "https://github.com/Satyamk001/production_langgraph_practice/tree/main/dev_agent" },
+    study: {
+      problem: "A coding assistant can produce a plausible patch that still fails a test. I wanted the failure to inform the next edit.",
+      decision: "I split planning, coding and review into separate LangGraph nodes. A supervisor routes the task and uses the test result to decide whether to send it back to the coder.",
+      challenge: "Parallel file edits make a run harder to follow. Checkpoints let a person inspect the state before resuming, and LangSmith traces show where the run spends time and tokens.",
+      outcome: "A failed test now leads to another edit and review. A person can pause and resume the run without starting the task over.",
+    },
   },
   {
     id: "company-docs-assistant",
@@ -411,7 +422,13 @@ export const PROJECTS_LIST: Project[] = [
       [{ label: "Vector search", icon: "Pinecone" }, { label: "Keywords", icon: "RAG pipelines" }],
       [{ label: "Cited answer", icon: "Llama" }],
     ],
-    githubUrl: "https://github.com/satyamk001",
+    source: { label: "PDF ingestion code", url: "https://github.com/Satyamk001/ai-chat-bot/blob/main/prepare.js" },
+    study: {
+      problem: "People searching company PDFs often describe a policy in different words from the document. They also need to check the original passage.",
+      decision: "I split PDFs into passages and used Gemini embeddings with Pinecone. Combining semantic search with keyword matches keeps both paraphrases and exact terms in play.",
+      challenge: "Alternate queries can bring back more text than the answer needs. Contextual compression narrows the passages before Llama generates a response through Groq.",
+      outcome: "The assistant returns an answer with citations so the reader can check the exact passage in the source PDF.",
+    },
   },
   {
     id: "kuku-fun",
@@ -437,7 +454,13 @@ export const PROJECTS_LIST: Project[] = [
       [{ label: "Room routing", icon: "Redis" }, { label: "Message queue", icon: "Apache Kafka" }],
       [{ label: "Delivery", icon: "Node.js" }],
     ],
-    githubUrl: "https://github.com/satyamk001",
+    source: { label: "Frontend source", url: "https://github.com/Satyamk001/kuku_fun/tree/main/frontend" },
+    study: {
+      problem: "Two people in one chat room can be connected to different servers. A delayed notification job should never hold up their conversation.",
+      decision: "I used Socket.IO for delivery and Redis to route messages across servers. Kafka handles offline notifications and other background work separately.",
+      challenge: "A burst of messages can overwhelm a room. A sliding window checks each user’s recent sends across the last ten seconds, avoiding a sudden reset at a fixed clock boundary.",
+      outcome: "Direct messages still reach connected users when Kafka is unavailable. Each sender can deliver up to 30 messages in a rolling ten-second window.",
+    },
   },
   {
     id: "api-monitoring",
@@ -463,7 +486,12 @@ export const PROJECTS_LIST: Project[] = [
       [{ label: "RabbitMQ", icon: "RabbitMQ" }],
       [{ label: "Event logs", icon: "MongoDB" }, { label: "Failed events", icon: "Event-driven" }],
     ],
-    githubUrl: "https://github.com/satyamk001",
+    study: {
+      problem: "A slow service can cause monitoring events to pile up. Losing those events makes the incident harder to diagnose.",
+      decision: "I routed events through RabbitMQ so workers can process them independently. Circuit breakers isolate failing services while MongoDB stores logs with automatic expiry.",
+      challenge: "Immediate retries can make an outage worse. Workers wait progressively longer between attempts and move exhausted events to a dead letter queue for inspection.",
+      outcome: "The system achieved 99.9% message durability under peak traffic. That figure measures event retention, separate from API uptime and the simulated latency shown in the demo.",
+    },
   },
 ];
 

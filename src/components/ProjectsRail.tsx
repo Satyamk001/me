@@ -4,46 +4,17 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { PROJECTS_LIST, type Project } from "../data/portfolioData";
 import { playSound } from "../lib/interfaceSounds";
 import TechIcon from "./TechIcon";
+import { ProjectFlow } from "./ProjectFlow";
+import { ProjectDialog, type ProjectView } from "./ProjectDialog";
 
 const last = PROJECTS_LIST.length - 1;
 const stacked = "(max-width: 1024px)";
 
-function ProjectFlow({ flow }: { flow: Project["flow"] }) {
-  return (
-    <figure className="wk-flow">
-      <figcaption>System flow</figcaption>
-      <ol>
-        {flow.map((row, index) => {
-          const previous = flow[index - 1];
-          return (
-            <li key={index}>
-              {previous && (
-                <svg className="wk-lines" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
-                  {previous.length === row.length ? (
-                    <path d="M50 0V24" />
-                  ) : (
-                    <path
-                      transform={row.length === 1 ? "rotate(180 50 12)" : undefined}
-                      d="M50 0V12H29Q24 12 24 17V24 M50 12H71Q76 12 76 17V24"
-                    />
-                  )}
-                </svg>
-              )}
-              {row.map((node) => (
-                <span key={node.label} className="wk-node">
-                  <span aria-hidden="true"><TechIcon name={node.icon} size={20} /></span>
-                  {node.label}
-                </span>
-              ))}
-            </li>
-          );
-        })}
-      </ol>
-    </figure>
-  );
-}
-
-function ProjectCard({ project, active }: { project: Project; active: boolean }) {
+function ProjectCard({ project, active, open }: {
+  project: Project;
+  active: boolean;
+  open: (view: ProjectView) => void;
+}) {
   return (
     <div className="wk-body" id={`wk-${project.id}`} inert={!active} aria-hidden={!active}>
       <div className="wk-text">
@@ -53,6 +24,20 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
         <ul className="wk-feat">
           {project.features.map((feature) => <li key={feature}>{feature}</li>)}
         </ul>
+        <div className="wk-actions">
+          <button type="button" className="btn btn-primary" aria-haspopup="dialog" onClick={() => open("demo")}>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4 2.8a1 1 0 0 1 1.52-.85l8.3 5.2a1 1 0 0 1 0 1.7l-8.3 5.2A1 1 0 0 1 4 13.2Z" />
+            </svg>
+            Try demo
+          </button>
+          <button type="button" className="btn-quiet" aria-haspopup="dialog" onClick={() => open("study")}>
+            Case study
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M3 13 13 3M4 3h9v9" />
+            </svg>
+          </button>
+        </div>
         <ul className="wk-tech" aria-label="Tech stack">
           {project.techStack.map((tech) => (
             <li key={tech}>
@@ -61,15 +46,6 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
             </li>
           ))}
         </ul>
-        {project.githubUrl && (
-          <a href={project.githubUrl} target="_blank" rel="noreferrer" className="btn-quiet wk-gh">
-            <span aria-hidden="true"><TechIcon name="GitHub" size={16} /></span>
-            GitHub profile
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <path d="M3 13 13 3M4 3h9v9" />
-            </svg>
-          </a>
-        )}
       </div>
       <ProjectFlow flow={project.flow} />
     </div>
@@ -78,6 +54,7 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
 
 export default function ProjectsRail() {
   const [current, setCurrent] = useState(0);
+  const [view, setView] = useState<ProjectView | null>(null);
   const hover = useRef<number | undefined>(undefined);
   const handledTap = useRef(false);
   const drag = useRef<{ id: number; x: number; y: number; dx: number } | null>(null);
@@ -151,7 +128,7 @@ export default function ProjectsRail() {
     <section
       id="work" className="sec" aria-labelledby="work-title"
       onKeyDown={(event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (view || event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         select(current + (event.key === "ArrowRight" ? 1 : -1));
@@ -239,12 +216,19 @@ export default function ProjectsRail() {
                       <path d="M10 3v14M3 10h14" />
                     </svg>
                   </button>
-                  <ProjectCard project={project} active={active} />
+                  <ProjectCard project={project} active={active} open={(next) => {
+                    cancelHover();
+                    playSound("panel");
+                    setView(next);
+                  }} />
                 </article>
               );
             })}
           </div>
         </div>
+        {view && (
+          <ProjectDialog key={current} project={PROJECTS_LIST[current]} initialView={view} onClose={() => setView(null)} />
+        )}
       </div>
     </section>
   );

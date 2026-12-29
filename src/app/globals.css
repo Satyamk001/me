@@ -1669,8 +1669,19 @@
     height: 14px;
   }
 
-  .wk-gh {
-    margin-top: 6px;
+  .wk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px clamp(14px, 2cqi, 26px);
+    margin-bottom: 24px;
+  }
+
+  .wk-actions .btn {
+    padding-inline: 18px;
+  }
+
+  .wk-actions .btn-quiet {
     min-height: 44px;
   }
 
@@ -1882,9 +1893,14 @@
     }
 
     .wk-feat {
-      margin: 14px 0 18px;
+      order: 1;
+      margin: 0 0 18px;
       gap: 6px;
       font-size: 13px;
+    }
+
+    .wk-tech {
+      order: 2;
     }
 
     .wk-tech li {
@@ -1892,8 +1908,12 @@
       padding: 4px 7px;
     }
 
-    .wk-gh {
-      margin-top: 6px;
+    .wk-actions {
+      margin-block: 16px;
+    }
+
+    .wk-actions .btn {
+      padding-inline: 14px;
     }
 
     .wk-flow {
