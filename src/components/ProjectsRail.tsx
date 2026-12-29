@@ -160,7 +160,7 @@ export default function ProjectsRail() {
     >
       <div className="wrap">
         <div className="wk-top">
-          <p className="tag"><b>03</b> — Selected work</p>
+          <p className="tag"><b>01</b> — Selected work</p>
           <h2 className="h2" id="work-title">Things I’ve <span className="it">built.</span></h2>
           <div className="wk-controls">
             <span aria-live="polite" aria-atomic="true">

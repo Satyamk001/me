@@ -11,20 +11,9 @@ export default function Hero() {
       </p>
 
       <div className="wrap hr-stage">
-        {/* Left Column: Kicker & Display Title */}
-        <div className="hr-left">
-          <p className="hr-kicker hr-fade" style={{ "--i": 0 } as CSSProperties}>
-            <span className="hr-dot" aria-hidden="true" />
-            <span>Satyam Kumar · Delhi</span>
-          </p>
-
-          <h1 id="hero-title" className="hr-fade" style={{ "--i": 1 } as CSSProperties}>
-            <span className="hr-line">Software Engineer &amp;</span>
-            <span className="hr-line">
-              AI <span className="it">Engineer.</span>
-            </span>
-          </h1>
-        </div>
+        <h1 id="hero-title" className="hr-title hr-fade" style={{ "--i": 0 } as CSSProperties}>
+          I build real-time <span className="hr-line">backends &amp; <span className="it">AI agents.</span></span>
+        </h1>
 
         {/* Center: Pixel portrait on a printed plinth */}
         <div className="hr-media">
@@ -41,21 +30,19 @@ export default function Hero() {
             <span className="hr-scan" aria-hidden="true" />
           </div>
 
-          <div className="hr-plinth" aria-hidden="true">
-            <span className="hr-plinth-rule" />
-            <span className="hr-plinth-label">Pixel portrait</span>
-          </div>
+          <p className="hr-plinth">
+            <span className="hr-plinth-rule" aria-hidden="true" />
+            <span className="hr-plinth-label">{PERSONAL_INFO.name} · {PERSONAL_INFO.location}</span>
+          </p>
         </div>
 
-        {/* Right Column: Bio, CTAs, and Scroll Cue */}
         <div className="hr-right">
-          <p className="hr-intro hr-fade" style={{ "--i": 2 } as CSSProperties}>
-            Software Engineer with ~1 year of experience building event-driven real-time systems in
-            Node.js &amp; TypeScript, now focused on Agentic AI and GenAI engineering. Currently at{" "}
-            <strong className="text-[#0d0d0d] font-semibold">{PERSONAL_INFO.currentCompany}</strong>.
+          <p className="hr-intro hr-fade" style={{ "--i": 1 } as CSSProperties}>
+            I’m a software engineer at <strong>{PERSONAL_INFO.currentCompany}</strong>, working on
+            event-driven systems with Node.js and TypeScript.
           </p>
 
-          <div className="hr-cta hr-fade" style={{ "--i": 3 } as CSSProperties}>
+          <div className="hr-cta hr-fade" style={{ "--i": 2 } as CSSProperties}>
             <a href="#work" className="btn btn-primary">
               <span>Explore work</span>
               <svg
@@ -71,10 +58,6 @@ export default function Hero() {
               >
                 <path d="M4 12h16M14 6l6 6-6 6" />
               </svg>
-            </a>
-
-            <a href="#contact" className="btn btn-ghost">
-              Let’s talk
             </a>
 
             <a
@@ -101,29 +84,6 @@ export default function Hero() {
               </svg>
             </a>
           </div>
-
-          <a
-            href="#about"
-            className="hr-scroll hr-fade"
-            style={{ "--i": 4 } as CSSProperties}
-          >
-            <span className="hr-scroll-icon" aria-hidden="true">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 4v16M6 14l6 6 6-6" />
-              </svg>
-            </span>
-            <span className="hr-scroll-text">Scroll</span>
-          </a>
         </div>
       </div>
     </section>

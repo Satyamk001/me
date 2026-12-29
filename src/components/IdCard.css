@@ -147,6 +147,14 @@
   font-style: italic;
 }
 
+.id-hint {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: 4.3cqw;
+  color: var(--mute);
+}
+
 .id-details {
   font-size: 4.3cqw;
   line-height: 1.5;
@@ -155,7 +163,7 @@
 
 .id-details p:nth-child(odd) {
   font-family: var(--nf-mono), monospace;
-  font-size: 3.6cqw;
+  font-size: 4.3cqw;
   text-transform: uppercase;
   letter-spacing: .06em;
   color: var(--mute);
@@ -171,7 +179,7 @@
   gap: 1.4cqw;
   margin-top: 1.5cqw;
   color: var(--card);
-  font-size: 3.8cqw;
+  font-size: 4.3cqw;
   font-weight: 500;
 }
 
@@ -231,13 +239,17 @@
   color: var(--accent);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .id-stage {
-    margin: 1rem 0 3rem;
+    margin: 1rem 0 1.5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .id-hint span {
+    display: none;
+  }
+
   .id-badge button {
     cursor: pointer;
     touch-action: auto;

@@ -59,7 +59,7 @@ export const PERSONAL_INFO = {
   shortBio:
     "Software Engineer with ~1 year of experience building event-driven, real-time systems in Node.js and TypeScript, now focused on Agentic AI and GenAI engineering. Built RAG pipelines with hybrid search and contextual compression, and multi-agent systems using LangGraph.",
   fullBio:
-    "Software Engineer (Backend / Full-Stack) at MapmyIndia with ~1 year of hands-on experience building event-driven, high-concurrency real-time systems. Currently focused on Agentic AI and GenAI engineering — architecting autonomous supervisor-specialist multi-agent workflows using LangGraph and high-precision RAG pipelines with hybrid search, contextual compression, and vector embeddings in Pinecone and ChromaDB. Strong data structures and algorithms foundation with 600+ problems solved across competitive platforms.",
+    "At MapmyIndia, I work on real-time data pipelines. For DevAgent, I built a feedback loop that sends failed tests back to the coding agent so it can revise its patch.",
   email: "satyamkmr37@gmail.com",
   phone: "+91 9582906377",
   github: "https://github.com/satyamk001",

@@ -25,6 +25,15 @@ function SoundToggle() {
   );
 }
 
+const navLinks = [
+  { id: "work", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "achievements", label: "Achievements" },
+  { id: "contact", label: "Contact" },
+];
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -36,15 +45,6 @@ export default function Navbar() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuWasOpen = useRef(false);
-
-  const navLinks = [
-    { id: "about", label: "About", num: "01" },
-    { id: "skills", label: "Skills", num: "02" },
-    { id: "work", label: "Work", num: "03" },
-    { id: "experience", label: "Experience", num: "04" },
-    { id: "achievements", label: "Achievements", num: "05" },
-    { id: "contact", label: "Contact", num: "06" },
-  ];
 
   // Update sliding pill indicator position
   const updateIndicator = useCallback(() => {
@@ -76,17 +76,11 @@ export default function Navbar() {
       setScrollProgress(totalScroll > 0 ? currentScroll / totalScroll : 0);
       setScrolled(currentScroll > 40);
 
-      const sections = ["about", "skills", "work", "experience", "achievements", "contact"];
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 250 && rect.bottom >= 250) {
-            setActiveSection(id);
-            break;
-          }
-        }
-      }
+      const active = navLinks.find(({ id }) => {
+        const rect = document.getElementById(id)?.getBoundingClientRect();
+        return rect && rect.top <= 250 && rect.bottom > 250;
+      });
+      setActiveSection(active?.id ?? "");
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -176,7 +170,7 @@ export default function Navbar() {
 
         {/* Soft blur backdrop on scroll */}
         <div
-          className={`absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#f4f2ee]/95 to-transparent transition-opacity duration-500 pointer-events-none ${
+          className={`absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#f4f2ee]/95 to-transparent max-md:h-16 [mask-image:linear-gradient(black_55%,transparent)] transition-opacity duration-500 pointer-events-none ${
             scrolled ? "opacity-100 backdrop-blur-md" : "opacity-0"
           }`}
           aria-hidden="true"
@@ -294,7 +288,7 @@ export default function Navbar() {
                 style={{ transitionDelay: `${0.1 + idx * 0.05}s` }}
               >
                 <small className="font-mono text-xs font-normal text-[#6f6b64]">
-                  {link.num}
+                  {String(idx + 1).padStart(2, "0")}
                 </small>
                 {link.label}
               </a>

@@ -204,7 +204,7 @@ export default function SkillsTable() {
       <div className="wrap">
         <div className="sk-top">
           <header>
-            <p className="tag"><b>02</b> — Skills</p>
+            <p className="tag"><b>04</b> — Skills</p>
             <h2 className="h2" id="skills-title">
               The periodic table<br />of my <span className="it">stack.</span>
             </h2>

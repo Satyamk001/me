@@ -57,7 +57,7 @@ export default function Timeline() {
         <div className="flex flex-wrap items-end justify-between gap-6 mb-16 rv">
           <div>
             <p className="tag">
-              <b>04</b> — Experience &amp; education
+              <b>03</b> — Experience &amp; education
             </p>
             <h2 className="h2" id="xp-title">
               One continuous <span className="it">path.</span>

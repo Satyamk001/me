@@ -20,10 +20,10 @@ export default function Home() {
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <About />
-        <SkillsTable />
         <ProjectsRail />
+        <About />
         <Timeline />
+        <SkillsTable />
         <Achievements />
         <Contact />
       </main>

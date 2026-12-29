@@ -73,6 +73,12 @@ export default function IdCard() {
             <p className="id-name">
               {first} <span>{last}</span>
             </p>
+            <p className="id-hint" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 11a9 9 0 0 1 15-6l3 3m0-5v5h-5M21 13a9 9 0 0 1-15 6l-3-3m0 5v-5h5" />
+              </svg>
+              Flip card<span> · Drag to swing</span>
+            </p>
             <div className="id-details">
               <p>Currently</p>
               <p>{person.headline}</p>
