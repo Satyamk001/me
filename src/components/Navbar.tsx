@@ -34,9 +34,11 @@ const navLinks = [
   { id: "contact", label: "Contact" },
 ];
 
+const desktopLinks = navLinks.filter(link => link.id !== "achievements");
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progress = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -65,27 +67,36 @@ export default function Navbar() {
 
   useEffect(() => {
     updateIndicator();
-    window.addEventListener("resize", updateIndicator);
-    return () => window.removeEventListener("resize", updateIndicator);
+    const observer = new ResizeObserver(updateIndicator);
+    if (pillRef.current) observer.observe(pillRef.current);
+    return () => observer.disconnect();
   }, [updateIndicator]);
 
   useEffect(() => {
     const handleScroll = () => {
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
       const currentScroll = window.scrollY;
-      setScrollProgress(totalScroll > 0 ? currentScroll / totalScroll : 0);
+      const fraction = totalScroll > 0 ? Math.min(1, Math.max(0, currentScroll / totalScroll)) : 0;
+      if (progress.current) progress.current.style.transform = `scaleX(${fraction})`;
       setScrolled(currentScroll > 40);
 
       const active = navLinks.find(({ id }) => {
         const rect = document.getElementById(id)?.getBoundingClientRect();
         return rect && rect.top <= 250 && rect.bottom > 250;
       });
-      setActiveSection(active?.id ?? "");
+      setActiveSection(fraction >= .999 ? "contact" : active?.id ?? "");
     };
 
+    const resize = new ResizeObserver(handleScroll);
+    resize.observe(document.body);
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   /* Mobile menu: lock the page behind it and close on Escape. */
@@ -96,6 +107,9 @@ export default function Navbar() {
     const htmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
+    const desktop = matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -131,6 +145,7 @@ export default function Navbar() {
     return () => {
       document.body.style.overflow = bodyOverflow;
       document.documentElement.style.overflow = htmlOverflow;
+      desktop.removeEventListener("change", closeOnDesktop);
       document.removeEventListener("keydown", handleKey);
     };
   }, [menuOpen]);
@@ -164,7 +179,8 @@ export default function Navbar() {
         {/* Top Scroll Progress Bar */}
         <div
           className="absolute left-0 top-0 h-[2.5px] bg-[#0d0d0d] origin-left transition-transform duration-100 ease-out will-change-transform z-10"
-          style={{ width: "100%", transform: `scaleX(${scrollProgress})` }}
+          ref={progress}
+          style={{ width: "100%", transform: "scaleX(0)" }}
           aria-hidden="true"
         />
 
@@ -180,6 +196,7 @@ export default function Navbar() {
           {/* Brand mark */}
           <a
             href="#hero"
+            onClick={() => setMenuOpen(false)}
             className="group flex items-center gap-3 rounded-full pointer-events-auto"
             aria-label="Satyam Kumar — back to top"
           >
@@ -217,14 +234,14 @@ export default function Navbar() {
               aria-hidden="true"
             />
 
-            {navLinks.map((link) => {
+            {desktopLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
                 <a
                   key={link.id}
                   href={`#${link.id}`}
                   data-id={link.id}
-                  className={`relative z-10 px-4 py-2 rounded-full text-[13.5px] font-medium transition-colors duration-400 select-none ${
+                  className={`relative z-10 inline-flex items-center min-h-11 px-4 rounded-full text-sm font-medium transition-colors duration-300 select-none ${
                     isActive ? "text-white" : "text-[#3a3a3a] hover:text-[#0d0d0d]"
                   }`}
                   aria-current={isActive ? "location" : undefined}
@@ -271,21 +288,23 @@ export default function Navbar() {
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
+        data-lenis-prevent=""
         inert={!menuOpen}
         className={`fixed inset-0 z-40 bg-[#f4f2ee] flex flex-col justify-between px-[var(--gutter)] pt-28 pb-10 overflow-y-auto transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           menuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        <ol className="list-none m-0 p-0 grid gap-2">
+        <ol className="list-none m-0 p-0 grid gap-2 shrink-0">
           {navLinks.map((link, idx) => (
             <li key={link.id} className="overflow-hidden">
               <a
                 href={`#${link.id}`}
                 onClick={() => setMenuOpen(false)}
-                className={`flex items-baseline gap-4 text-[clamp(36px,10vw,64px)] font-bold tracking-tight leading-tight transition-transform duration-500 hover:translate-x-2 ${
+                aria-current={activeSection === link.id ? "location" : undefined}
+                className={`flex items-baseline min-h-11 gap-4 text-[clamp(32px,10vw,64px)] font-bold tracking-tight leading-tight transition-transform duration-300 hover:translate-x-2 aria-[current=location]:text-accent ${
                   menuOpen ? "translate-y-0" : "translate-y-full"
                 }`}
-                style={{ transitionDelay: `${0.1 + idx * 0.05}s` }}
+                style={{ transitionDelay: menuOpen ? `${idx * 30}ms` : "0ms" }}
               >
                 <small className="font-mono text-xs font-normal text-[#6f6b64]">
                   {String(idx + 1).padStart(2, "0")}
@@ -296,14 +315,13 @@ export default function Navbar() {
           ))}
         </ol>
 
-        <div className="pt-10 border-t border-[rgba(13,13,13,0.1)] flex flex-wrap gap-4 text-sm text-[#6f6b64]">
+        <div className="mt-4 pt-3 border-t border-[rgba(13,13,13,0.1)] flex flex-wrap items-center gap-x-4 text-sm text-[#6f6b64] [&>a]:inline-flex [&>a]:items-center [&>a]:min-h-11">
           <a
             href={`mailto:${PERSONAL_INFO.email}`}
-            className="hover:text-[#0d0d0d] font-mono text-xs"
+            className="basis-full hover:text-[#0d0d0d] font-mono text-xs"
           >
             {PERSONAL_INFO.email}
           </a>
-          <span>·</span>
           <a
             href={PERSONAL_INFO.github}
             target="_blank"
@@ -312,7 +330,6 @@ export default function Navbar() {
           >
             GitHub ↗
           </a>
-          <span>·</span>
           <a
             href={PERSONAL_INFO.linkedin}
             target="_blank"
@@ -321,7 +338,6 @@ export default function Navbar() {
           >
             LinkedIn ↗
           </a>
-          <span>·</span>
           <a
             href="/Satyam_Kumar_Resume.pdf"
             download="Satyam_Kumar_Resume.pdf"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   PROJECTS_LIST,
   SKILLS_LIST,
@@ -14,6 +14,12 @@ const RECENT = "Recently used";
 const filters = [SKILL_FAMILIES[0], RECENT, ...SKILL_FAMILIES.slice(1)];
 const compact = "(max-width: 900px)";
 const reduced = "(prefers-reduced-motion: reduce)";
+
+function subscribeToLayout(update: () => void) {
+  const media = matchMedia(compact);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
 
 function skillsFor(filter: string) {
   if (filter === "All") return SKILLS_LIST;
@@ -62,7 +68,13 @@ function SkillDetails({ skill, close }: { skill: SkillElement; close?: () => voi
         <ul>
           {skill.usedIn.map((name) => (
             <li key={name}>
-              <a href={destinations.get(name)} data-native-scroll="" onClick={close}>
+              <a href={destinations.get(name)} data-native-scroll="" onClick={(event) => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                close?.();
+                const entry = document.getElementById(event.currentTarget.hash.slice(1));
+                const details = entry?.querySelector<HTMLDetailsElement>(".xp-details");
+                if (details) details.open = true;
+              }}>
                 {name}
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path d="M3 8h10m-5-5 5 5-5 5" />
@@ -131,7 +143,9 @@ function tiles(grid: HTMLUListElement) {
 }
 
 export default function SkillsTable() {
-  const [filter, setFilter] = useState("All");
+  const small = useSyncExternalStore(subscribeToLayout, () => matchMedia(compact).matches, () => false);
+  const [choice, setChoice] = useState<string | null>(null);
+  const filter = choice ?? (small ? RECENT : "All");
   const [active, setActive] = useState(SKILLS_LIST[0]);
   const [pinned, setPinned] = useState(false);
   const grid = useRef<HTMLUListElement>(null);
@@ -167,7 +181,8 @@ export default function SkillsTable() {
     });
     previous.current.clear();
     for (const { tile, from, to } of positions) {
-      const start = from
+      // Fade in distant tiles instead of carrying them across several rows.
+      const start = from && Math.hypot(from.x - to.x, from.y - to.y) < to.height * 2
         ? { transform: `translate(${from.x - to.x}px,${from.y - to.y}px)` }
         : { opacity: 0, transform: "scale(.95)" };
       tile.animate([start, { transform: "none", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" });
@@ -180,7 +195,7 @@ export default function SkillsTable() {
     if (grid.current && !matchMedia(reduced).matches) {
       for (const tile of tiles(grid.current)) previous.current.set(tile.dataset.num!, tile.getBoundingClientRect());
     }
-    setFilter(next);
+    setChoice(next);
     setPinned(false);
     setActive(skillsFor(next)[0]);
   }
@@ -188,7 +203,7 @@ export default function SkillsTable() {
   function select(skill: SkillElement, keyboard: boolean) {
     playSound("select");
     setActive(skill);
-    if (matchMedia(compact).matches) {
+    if (small) {
       setPinned(false);
       sheet.current?.showModal();
     } else if (keyboard) {
@@ -209,30 +224,68 @@ export default function SkillsTable() {
               The periodic table<br />of my <span className="it">stack.</span>
             </h2>
           </header>
-          <p className="lede">
+          {/* <p className="lede">
             I use these tools to build AI agents, search documents and deliver messages in real time.
-          </p>
+          </p> */}
+          <a className="btn-quiet hidden md:inline-flex min-h-11" href="#achievements">
+            View achievements
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M8 2v12m-5-5 5 5 5-5" />
+            </svg>
+          </a>
         </div>
 
         <div className="sk-chips" role="group" aria-label="Filter skills by family">
           {filters.map((family) => (
-            <button key={family} type="button" className="sk-chip"
+            <button key={family} type="button" className="sk-chip" data-family={family}
               aria-pressed={filter === family}
-              onClick={(event) => {
-                chooseFilter(family);
-                event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
-              }}
+                onClick={() => chooseFilter(family)}
             >
-              {family === RECENT && <i className="sk-new" aria-hidden="true" />}
+              {family !== "All" && <i className={family === RECENT ? "sk-new" : "sk-swatch"} aria-hidden="true" />}
               {family} <small>{skillsFor(family).length}</small>
             </button>
           ))}
         </div>
 
-        <div className={filter === "All" ? "sk-body" : "sk-body sk-filtered"}>
-          <ul className="sk-grid" ref={grid} aria-label="Skills">
+        <div className="sk-mobile">
+          <label>
+            <select aria-label="Filter skills by family" value={choice ?? RECENT}
+              onChange={(event) => chooseFilter(event.target.value)}>
+              {filters.map(family => (
+                <option value={family} key={family}>
+                  {family === "All" ? "All skills" : family} ({skillsFor(family).length})
+                </option>
+              ))}
+            </select>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="m3 6 5 5 5-5" />
+            </svg>
+          </label>
+          <button type="button" className="btn-quiet" onClick={() => chooseFilter(filter === "All" ? RECENT : "All")}>
+            {choice === "All" ? "Show recent" : `View all ${SKILLS_LIST.length}`}
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d={choice === "All" ? "M2 8h12" : "M2 8h12M8 2v12"} />
+            </svg>
+          </button>
+        </div>
+
+        <div className={filter === "All" ? "sk-body" : "sk-body sk-filtered"} data-default={choice === null || undefined} data-recent-only={filter === RECENT || undefined}>
+          <ul className="sk-grid" ref={grid} aria-label="Skills"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setPinned(false);
+              if (!event.key.startsWith("Arrow") || event.altKey || event.metaKey || event.ctrlKey) return;
+              const list = event.currentTarget;
+              const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
+              const deltas: Record<string, number> = { ArrowDown: columns, ArrowUp: -columns, ArrowLeft: -1, ArrowRight: 1 };
+              const index = tiles(list).findIndex(tile => tile.contains(event.target as Node));
+              const next = list.children[index + deltas[event.key]]?.querySelector("button");
+              if (next) {
+                event.preventDefault();
+                next.focus();
+              }
+            }}>
             {skills.map((skill) => (
-              <li key={skill.num} data-num={skill.num} data-family={skill.family}>
+              <li key={skill.num} data-num={skill.num} data-family={skill.family} data-recent={skill.isRecent}>
                 <button type="button" className="sk-tile"
                   onClick={(event) => select(skill, event.detail === 0)}
                   onPointerEnter={(event) => {
@@ -245,7 +298,8 @@ export default function SkillsTable() {
                     }
                   }}
                   aria-label={`${skill.name}, ${skill.family}${skill.isRecent ? ", recently used" : ""}`}
-                  aria-pressed={active === skill}
+                  aria-pressed={small ? undefined : active === skill}
+                  aria-haspopup={small ? "dialog" : undefined}
                 >
                   <span className="sk-num" aria-hidden="true">{skill.num}{skill.isRecent && <i className="sk-new" />}</span>
                   <span className="sk-mark" aria-hidden="true"><SkillLogo name={skill.name} /></span>
