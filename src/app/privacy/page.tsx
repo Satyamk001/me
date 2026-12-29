@@ -34,9 +34,9 @@ export default function PrivacyPage() {
           <dl className="mt-12 grid text-[14.5px]">
             {[
               {
-                term: "Cookies",
+                term: "Cookies and storage",
                 detail:
-                  "None are set. The site stores nothing in your browser and keeps no local preferences.",
+                  "This site sets no cookies. If you change the sound setting, your browser saves that preference locally so it applies on your next visit.",
               },
               {
                 term: "Analytics",
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
           </p>
 
           <p className="mt-8 text-xs font-mono text-[#6f6b64]">
-            Last updated 19 October 2026
+            Last updated 29 December 2026
           </p>
         </div>
       </section>

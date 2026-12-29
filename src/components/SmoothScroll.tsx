@@ -29,7 +29,7 @@ export default function SmoothScroll() {
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest("a[href^='#']") as HTMLAnchorElement | null;
-      if (!anchor) return;
+      if (!anchor || anchor.hasAttribute("data-native-scroll")) return;
 
       const href = anchor.getAttribute("href");
       if (!href) return;

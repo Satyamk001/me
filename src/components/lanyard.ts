@@ -1,3 +1,5 @@
+import { playSound } from "../lib/interfaceSounds";
+
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 const swingLimit = () => window.innerWidth < 600 ? .54 : 1.53;
 
@@ -29,6 +31,8 @@ export function attachLanyard(stage: HTMLDivElement) {
   let speed = 0;
   let strap = 0;
   let strapSpeed = 0;
+  let swingDirection = 0;
+  let lastPush = -Infinity;
 
   function render() {
     // The SVG is 280 units wide. Its 75-unit clasp ends at the sleeve's pivot.
@@ -61,7 +65,18 @@ export function attachLanyard(stage: HTMLDivElement) {
       speed += (-4.2 * Math.sin(angle) - .72 * speed) * dt;
     }
     speed = clamp(speed, 3.4);
+    const previousAngle = angle;
     angle += speed * dt;
+    // Sound the actual swing, including a strong return through center.
+    // The automatic entrance and small settling movements stay silent.
+    const direction = Math.sign(speed);
+    const pushed = time - lastPush < 300 && Math.abs(speed) > .32;
+    const returning = time - lastPush < 2500 && previousAngle * angle < 0 && Math.abs(speed) > .65;
+    if (direction !== swingDirection && (pushed || returning)) {
+      playSound("swing", Math.min(1, .42 + Math.abs(speed) * .3));
+      swingDirection = direction;
+    }
+    if (Math.abs(speed) < .1) swingDirection = 0;
     const limit = swingLimit();
     if (Math.abs(angle) > limit) {
       angle = clamp(angle, limit);
@@ -105,6 +120,7 @@ export function attachLanyard(stage: HTMLDivElement) {
       const dy = event.clientY - grab.y;
       if (!grab.moved && Math.hypot(dx, dy) < 5) return;
       grab.moved = true;
+      lastPush = performance.now();
       grab.target = clamp(grab.angle - Math.atan2(dx, Math.max(45, 210 + dy)) * 1.45, swingLimit());
     } else {
       if (event.pointerType !== "mouse" || event.buttons) return;
@@ -112,6 +128,7 @@ export function attachLanyard(stage: HTMLDivElement) {
       if (lastMove && event.timeStamp - lastMove < 90 && Math.abs(speed) < 1.45) {
         const lever = event.offsetX / button.clientWidth - .5;
         const push = (event.clientX - lastX) - (event.clientY - lastY) * lever;
+        if (push) lastPush = performance.now();
         speed = clamp(speed - push * .007, 1.45);
       }
       lastX = event.clientX;
@@ -138,6 +155,8 @@ export function attachLanyard(stage: HTMLDivElement) {
     cancelAnimationFrame(frame);
     grab = null;
     frame = angle = speed = strap = strapSpeed = lastMove = 0;
+    swingDirection = 0;
+    lastPush = -Infinity;
     render();
   }
 

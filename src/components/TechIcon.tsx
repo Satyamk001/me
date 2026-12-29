@@ -46,6 +46,7 @@ export function getTechIconPath(name: string): string {
   if (norm.includes("gemini")) return "/icons/google-gemini.svg";
   if (norm.includes("groq")) return "/icons/groq.svg";
   if (norm.includes("llama")) return "/icons/meta.svg";
+  if (norm === "github") return "/icons/github.svg";
   if (norm.includes("git")) return "/icons/git.svg";
   if (norm.includes("tailwind")) return "/icons/tailwind-css.svg";
   if (norm.includes("graphql")) return "/icons/graphql.svg";

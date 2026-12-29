@@ -8,6 +8,13 @@ export interface SkillElement {
   isRecent?: boolean;
 }
 
+interface FlowNode {
+  label: string;
+  icon: string;
+}
+
+type FlowRow = [FlowNode] | [FlowNode, FlowNode];
+
 export interface Project {
   id: string;
   num: string;
@@ -16,7 +23,7 @@ export interface Project {
   desc: string;
   features: string[];
   techStack: string[];
-  diagramType: "devagent" | "rag" | "kukufun" | "apimonitor";
+  flow: [FlowRow, FlowRow, FlowRow];
   githubUrl?: string;
   liveUrl?: string;
 }
@@ -80,7 +87,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Lg",
     name: "LangGraph",
     family: "Agentic AI & GenAI",
-    note: "Supervisor, Specialists, Map-Reduce & Send API",
+    note: "I built a supervisor that assigns work to specialist agents and sends failed tests back to the coder.",
     usedIn: ["DevAgent"],
     isRecent: true,
   },
@@ -89,7 +96,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Lc",
     name: "LangChain",
     family: "Agentic AI & GenAI",
-    note: "Chains, Ingestion & Document Loaders",
+    note: "I used document loaders to read PDFs and split them into searchable passages.",
     usedIn: ["Company Docs Assistant"],
     isRecent: true,
   },
@@ -98,7 +105,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Rg",
     name: "RAG Pipelines",
     family: "Agentic AI & GenAI",
-    note: "Hybrid search, multi-query & contextual compression",
+    note: "I combined keyword and vector search, then filtered out irrelevant passages before prompting the model.",
     usedIn: ["Company Docs Assistant"],
     isRecent: true,
   },
@@ -107,7 +114,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ma",
     name: "Multi-Agent Systems",
     family: "Agentic AI & GenAI",
-    note: "Supervisor-worker, parallel fan-out & state reduction",
+    note: "I ran independent coding tasks in parallel and combined their results into one shared state.",
     usedIn: ["DevAgent"],
     isRecent: true,
   },
@@ -116,7 +123,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Tc",
     name: "Tool Calling (ReAct)",
     family: "Agentic AI & GenAI",
-    note: "File ops, pytest runner, bash execution & linting",
+    note: "I gave agents tools to edit files, run pytest and check Python code for lint errors.",
     usedIn: ["DevAgent"],
     isRecent: true,
   },
@@ -125,7 +132,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Pc",
     name: "Pinecone",
     family: "Agentic AI & GenAI",
-    note: "Managed vector index & top-k similarity search",
+    note: "I indexed document embeddings and retrieved the passages closest to each question.",
     usedIn: ["Company Docs Assistant"],
   },
   {
@@ -133,7 +140,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Cr",
     name: "ChromaDB",
     family: "Agentic AI & GenAI",
-    note: "Embedding storage & nearest neighbor retrieval",
+    note: "I stored embeddings and searched for nearby vectors to retrieve relevant context.",
     usedIn: ["DevAgent", "Company Docs Assistant"],
   },
   {
@@ -141,7 +148,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ls",
     name: "LangSmith",
     family: "Agentic AI & GenAI",
-    note: "LLM tracing, observability & run debugging",
+    note: "I traced agent runs to see where time and tokens went and debug failed steps.",
     usedIn: ["DevAgent"],
     isRecent: true,
   },
@@ -150,7 +157,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ev",
     name: "LLM Evals",
     family: "Agentic AI & GenAI",
-    note: "Ground truth scoring & automated test sets",
+    note: "I compared model answers with expected results using automated test sets.",
     usedIn: ["DevAgent", "Company Docs Assistant"],
   },
 
@@ -160,7 +167,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ts",
     name: "TypeScript",
     family: "Languages",
-    note: "Strict typing, generics & backend contracts",
+    note: "I used strict types and generics to keep data contracts consistent across backend services.",
     usedIn: ["MapmyIndia", "KuKu Fun", "DevAgent"],
     isRecent: true,
   },
@@ -169,7 +176,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Js",
     name: "JavaScript",
     family: "Languages",
-    note: "ESNext, asynchronous event loops & V8 internals",
+    note: "I wrote asynchronous handlers for API requests and real-time chat events.",
     usedIn: ["MapmyIndia", "Comely Enterprises", "KuKu Fun"],
   },
   {
@@ -177,7 +184,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Py",
     name: "Python",
     family: "Languages",
-    note: "AsyncIO, LangGraph, FastAPI & pytest",
+    note: "I built an async coding assistant with LangGraph and FastAPI and tested its changes with pytest.",
     usedIn: ["DevAgent"],
     isRecent: true,
   },
@@ -186,7 +193,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Cp",
     name: "C++",
     family: "Languages",
-    note: "Data structures, algorithms & memory awareness",
+    note: "I practiced choosing data structures and algorithms with memory use in mind.",
     usedIn: ["600+ DSA Solutions"],
   },
   {
@@ -194,7 +201,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Sq",
     name: "SQL",
     family: "Languages",
-    note: "Complex joins, indexing & query plan optimization",
+    note: "I tuned joins and indexes by reading query plans for relational databases.",
     usedIn: ["MapmyIndia", "Comely Enterprises", "KuKu Fun"],
   },
 
@@ -204,8 +211,8 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "No",
     name: "Node.js",
     family: "Backend Systems",
-    note: "Event loop, streams & microservice workers",
-    usedIn: ["MapmyIndia", "KuKu Fun", "API Monitoring Platform"],
+    note: "I used the event loop and background workers to handle concurrent requests and chat messages.",
+    usedIn: ["MapmyIndia", "KuKu Fun", "API Monitoring & Analytics"],
     isRecent: true,
   },
   {
@@ -213,7 +220,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ex",
     name: "Express.js",
     family: "Backend Systems",
-    note: "High-throughput RESTful routing & middleware",
+    note: "I built REST routes and shared middleware for handling requests across endpoints.",
     usedIn: ["MapmyIndia", "Comely Enterprises"],
   },
   {
@@ -221,7 +228,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ns",
     name: "NestJS",
     family: "Backend Systems",
-    note: "Enterprise modular architecture & DI",
+    note: "I organized backend features into modules and used dependency injection to share services.",
     usedIn: ["MapmyIndia"],
   },
   {
@@ -229,7 +236,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Fa",
     name: "FastAPI",
     family: "Backend Systems",
-    note: "High-speed async Python REST services",
+    note: "I exposed the coding assistant through asynchronous Python endpoints.",
     usedIn: ["DevAgent"],
   },
   {
@@ -237,23 +244,23 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ed",
     name: "Event-Driven",
     family: "Backend Systems",
-    note: "Publisher-subscriber & async message workers",
-    usedIn: ["API Monitoring Platform", "KuKu Fun"],
+    note: "I separated message delivery from background processing using publishers and consumers.",
+    usedIn: ["API Monitoring & Analytics", "KuKu Fun"],
   },
   {
     num: "20",
     sym: "Ms",
     name: "Microservices",
     family: "Backend Systems",
-    note: "Service discovery, decoupled domains & gateway",
-    usedIn: ["MapmyIndia", "API Monitoring Platform"],
+    note: "I split monitoring into services so an outage in one worker wouldn’t bring down the rest.",
+    usedIn: ["MapmyIndia", "API Monitoring & Analytics"],
   },
   {
     num: "21",
     sym: "Ra",
     name: "REST APIs",
     family: "Backend Systems",
-    note: "Idempotent endpoints, rate limits & OpenAPI",
+    note: "I designed endpoints with rate limits and documented how clients can safely retry requests.",
     usedIn: ["MapmyIndia", "Comely Enterprises"],
   },
 
@@ -263,15 +270,15 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ng",
     name: "Angular",
     family: "Frontend",
-    note: "Component hierarchy, RxJS streams & services",
-    usedIn: ["Comely Enterprises", "API Monitoring Platform"],
+    note: "I used reusable components and RxJS streams to keep application views in sync with incoming data.",
+    usedIn: ["Comely Enterprises", "API Monitoring & Analytics"],
   },
   {
     num: "23",
     sym: "Re",
     name: "React.js",
     family: "Frontend",
-    note: "Hooks, concurrent rendering & state management",
+    note: "I used hooks to manage interactive views, from chat rooms to this skills table.",
     usedIn: ["KuKu Fun", "Portfolio"],
   },
   {
@@ -279,7 +286,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Nx",
     name: "Next.js",
     family: "Frontend",
-    note: "App router, SSR, server components & edge routes",
+    note: "I built this portfolio with the App Router, keeping interactive features in client components.",
     usedIn: ["KuKu Fun", "Portfolio"],
     isRecent: true,
   },
@@ -290,7 +297,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Kf",
     name: "Apache Kafka",
     family: "Databases & Cloud",
-    note: "SASL/TLS, distributed partitions & consumer groups",
+    note: "I routed direct messages and offline notifications through Kafka for background processing.",
     usedIn: ["KuKu Fun"],
     isRecent: true,
   },
@@ -299,15 +306,15 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Rm",
     name: "RabbitMQ",
     family: "Databases & Cloud",
-    note: "Exchanges, Dead Letter Queues & Circuit Breakers",
-    usedIn: ["API Monitoring Platform"],
+    note: "I routed failed monitoring events through retries and a dead letter queue.",
+    usedIn: ["API Monitoring & Analytics"],
   },
   {
     num: "27",
     sym: "Rd",
     name: "Redis",
     family: "Databases & Cloud",
-    note: "Sliding-window rate limiter, task queue & pub/sub",
+    note: "I cached profiles and limited each user to 30 direct messages in a 10-second window.",
     usedIn: ["MapmyIndia", "KuKu Fun", "Comely Enterprises"],
     isRecent: true,
   },
@@ -316,7 +323,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Pg",
     name: "PostgreSQL",
     family: "Databases & Cloud",
-    note: "Relational modeling, transactions & indexes",
+    note: "I stored user profiles in relational tables and cached frequent lookups in Redis.",
     usedIn: ["KuKu Fun"],
   },
   {
@@ -324,7 +331,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "My",
     name: "MySQL",
     family: "Databases & Cloud",
-    note: "Normalized schemas, replication & pooling",
+    note: "I modeled application data in normalized tables and pooled database connections.",
     usedIn: ["Comely Enterprises"],
   },
   {
@@ -332,23 +339,23 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Mg",
     name: "MongoDB",
     family: "Databases & Cloud",
-    note: "Document aggregation pipelines & TTL indexes",
-    usedIn: ["API Monitoring Platform"],
+    note: "I stored monitoring logs and used TTL indexes to expire old entries automatically.",
+    usedIn: ["API Monitoring & Analytics"],
   },
   {
     num: "31",
     sym: "Dk",
     name: "Docker",
     family: "Databases & Cloud",
-    note: "Multi-stage builds, container networks & compose",
-    usedIn: ["API Monitoring Platform", "DevAgent"],
+    note: "I used Compose to run the monitoring services together on a shared container network.",
+    usedIn: ["API Monitoring & Analytics", "DevAgent"],
   },
   {
     num: "32",
     sym: "Ws",
     name: "Socket.IO",
     family: "Databases & Cloud",
-    note: "WebSockets with Redis adapter for horizontal scale",
+    note: "I used a Redis adapter to route chat messages between rooms across multiple servers.",
     usedIn: ["KuKu Fun"],
   },
 ];
@@ -358,14 +365,12 @@ export const PROJECTS_LIST: Project[] = [
     id: "devagent",
     num: "01",
     title: "DevAgent",
-    kicker: "Autonomous Multi-Agent System",
-    desc: "Supervisor-based multi-agent coding assistant built on LangGraph. A Supervisor agent dynamically triages programming objectives and orchestrates Planner, Coder, and Reviewer/Tester specialists, handling automatic failure recovery loops until all pytest suites pass.",
+    kicker: "Multi-agent coding assistant",
+    desc: "DevAgent breaks a coding task into steps, edits files and runs tests. If a test fails, the supervisor sends the result back to the coder.",
     features: [
-      "Supervisor orchestrator with dynamic delegation and retry loop back to Coder on test failures",
-      "Real tool execution via ReAct pattern: file I/O, automated pytest runners, and AST linting",
-      "LangGraph Send API for parallel multi-file fan-out with map-reduce state aggregation",
-      "Persistent state checkpointing for resumable runs and human-in-the-loop review checkpoints",
-      "Full observability with LangSmith tracing for token usage and latency profiling",
+      "Parallel file changes with LangGraph’s Send API",
+      "Checkpoints for human review and resuming a run",
+      "LangSmith traces for latency and token use",
     ],
     techStack: [
       "LangGraph",
@@ -375,21 +380,23 @@ export const PROJECTS_LIST: Project[] = [
       "LangSmith",
       "FastAPI",
     ],
-    diagramType: "devagent",
+    flow: [
+      [{ label: "Supervisor", icon: "LangGraph" }],
+      [{ label: "Planner", icon: "Multi-agent systems" }, { label: "Coder", icon: "Tool calling" }],
+      [{ label: "Test & review", icon: "pytest" }],
+    ],
     githubUrl: "https://github.com/satyamk001",
   },
   {
     id: "company-docs-assistant",
     num: "02",
     title: "Company Docs Assistant",
-    kicker: "Enterprise RAG Chatbot",
-    desc: "Production-grade RAG chatbot for internal document synthesis. Features an end-to-end PDF ingestion pipeline with recursive chunking, custom Gemini embedding adapters, and a Pinecone vector index upgraded with hybrid search and contextual compression.",
+    kicker: "Document search",
+    desc: "Ask a question about internal PDFs and get an answer with citations. The assistant combines keyword and vector search to find relevant passages.",
     features: [
-      "Automated PDF document ingestion pipeline using PDFLoader and recursive character chunking",
-      "Custom adapter for Google Gemini embeddings indexed directly in Pinecone vector database",
-      "Upgraded retrieval accuracy via hybrid search (dense + sparse) and multi-query reformulation",
-      "Contextual compression layer eliminating irrelevant passages before model prompting",
-      "Grounded source attribution utilizing Groq-hosted Llama 3.3 70B for near-instant inference",
+      "Recursive PDF chunking and Gemini embeddings",
+      "Multiple queries to find alternate wording",
+      "Contextual compression before Llama generates a reply",
     ],
     techStack: [
       "Node.js",
@@ -399,21 +406,23 @@ export const PROJECTS_LIST: Project[] = [
       "Groq",
       "Llama 3.3 70B",
     ],
-    diagramType: "rag",
+    flow: [
+      [{ label: "PDF ingestion", icon: "LangChain" }],
+      [{ label: "Vector search", icon: "Pinecone" }, { label: "Keywords", icon: "RAG pipelines" }],
+      [{ label: "Cited answer", icon: "Llama" }],
+    ],
     githubUrl: "https://github.com/satyamk001",
   },
   {
     id: "kuku-fun",
     num: "03",
     title: "KuKu Fun",
-    kicker: "Distributed Real-Time Chat Engine",
-    desc: "High-scale real-time communication platform engineered with Next.js, Node.js, and Socket.IO. Powered by a Redis adapter for distributed presence and room routing across clustered server instances, backed by Apache Kafka for asynchronous processing.",
+    kicker: "Real-time chat",
+    desc: "KuKu Fun routes direct messages across chat servers. Redis keeps rooms in sync, and Kafka handles background work and offline notifications.",
     features: [
-      "Horizontally scalable Socket.IO messaging with Redis pub/sub adapter across multiple nodes",
-      "Apache Kafka (SASL/TLS) message broker for asynchronous DM pipeline and offline notifications",
-      "Graceful degradation pattern: direct socket delivery fallback when Kafka broker is unreachable",
-      "Sliding-window rate limiter in Redis enforcing 30 DMs per 10-second window per user",
-      "Relational schema in PostgreSQL with 5-minute Redis caching for frequent user profiles",
+      "Direct delivery when Kafka is unavailable",
+      "A sliding limit of 30 messages per user every 10 seconds",
+      "PostgreSQL profiles cached in Redis for five minutes",
     ],
     techStack: [
       "Next.js",
@@ -423,21 +432,23 @@ export const PROJECTS_LIST: Project[] = [
       "Redis",
       "Apache Kafka",
     ],
-    diagramType: "kukufun",
+    flow: [
+      [{ label: "Socket.IO", icon: "Socket.IO" }],
+      [{ label: "Room routing", icon: "Redis" }, { label: "Message queue", icon: "Apache Kafka" }],
+      [{ label: "Delivery", icon: "Node.js" }],
+    ],
     githubUrl: "https://github.com/satyamk001",
   },
   {
     id: "api-monitoring",
     num: "04",
     title: "API Monitoring & Analytics",
-    kicker: "Resilient SaaS Architecture",
-    desc: "Event-driven SaaS monitoring infrastructure designed for microservice health analysis. Utilizes RabbitMQ producer-consumer topology with built-in circuit breakers, retry strategies, and Dead Letter Queues delivering 99.9% message durability under peak traffic.",
+    kicker: "Service monitoring",
+    desc: "This platform tracks API health across microservices. RabbitMQ distributes events to workers, and circuit breakers isolate failing services.",
     features: [
-      "Event-driven RabbitMQ producer-consumer topology with topic exchange routing",
-      "Circuit Breaker pattern preventing cascade failures during downstream service outages",
-      "Dead Letter Queues (DLQ) and exponential backoff retry policy yielding 99.9% message durability",
-      "Time-series analytics storage in MongoDB with TTL indexing for automated log expiry",
-      "Fully containerized infrastructure orchestrated through multi-container Docker Compose",
+      "99.9% message durability under peak traffic",
+      "Retries with exponential backoff and a dead letter queue",
+      "MongoDB TTL indexes for automatic log expiry",
     ],
     techStack: [
       "Angular",
@@ -447,7 +458,11 @@ export const PROJECTS_LIST: Project[] = [
       "Docker",
       "REST APIs",
     ],
-    diagramType: "apimonitor",
+    flow: [
+      [{ label: "API events", icon: "REST APIs" }],
+      [{ label: "RabbitMQ", icon: "RabbitMQ" }],
+      [{ label: "Event logs", icon: "MongoDB" }, { label: "Failed events", icon: "Event-driven" }],
+    ],
     githubUrl: "https://github.com/satyamk001",
   },
 ];

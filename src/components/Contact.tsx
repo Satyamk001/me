@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { playSound } from "../lib/interfaceSounds";
 import { PERSONAL_INFO } from "../data/portfolioData";
 
 export default function Contact() {
@@ -10,6 +11,7 @@ export default function Contact() {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(PERSONAL_INFO.email);
+      playSound("confirm");
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {

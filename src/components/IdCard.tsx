@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PERSONAL_INFO as person } from "../data/portfolioData";
 import { attachLanyard } from "./lanyard";
+import { playSound } from "../lib/interfaceSounds";
 import "./IdCard.css";
 
 const highlights = [
@@ -98,7 +99,10 @@ export default function IdCard() {
           type="button"
           aria-label={`Flip ${person.name}’s ID card`}
           aria-pressed={flipped}
-          onClick={() => setFlipped((value) => !value)}
+          onClick={() => {
+            playSound("flip");
+            setFlipped((value) => !value);
+          }}
         />
       </div>
     </div>

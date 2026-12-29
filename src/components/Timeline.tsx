@@ -79,6 +79,7 @@ export default function Timeline() {
             {EXPERIENCE_LIST.map((item, idx) => (
               <li
                 key={item.id}
+                id={item.id}
                 ref={(el) => {
                   itemsRef.current[idx] = el;
                 }}

@@ -1,235 +1,280 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  PROJECTS_LIST,
   SKILLS_LIST,
   SKILL_FAMILIES,
-  SkillElement,
+  type SkillElement,
 } from "../data/portfolioData";
-import TechIcon from "./TechIcon";
+import TechIcon, { getTechIconPath } from "./TechIcon";
+import { playSound } from "../lib/interfaceSounds";
 
-/** Mirrors reference grid: 4 / 6 / 8 columns with the same breakpoints. */
-function useGridColumns() {
-  const [columns, setColumns] = useState(8);
+const RECENT = "Recently used";
+const filters = [SKILL_FAMILIES[0], RECENT, ...SKILL_FAMILIES.slice(1)];
+const compact = "(max-width: 900px)";
+const reduced = "(prefers-reduced-motion: reduce)";
+
+function skillsFor(filter: string) {
+  if (filter === "All") return SKILLS_LIST;
+  return SKILLS_LIST.filter((skill) => filter === RECENT ? skill.isRecent : skill.family === filter);
+}
+
+const destinations = new Map([
+  ...PROJECTS_LIST.map(({ title, id }) => [title, `#project-${id}`] as const),
+  ["MapmyIndia", "#exp-mapmyindia"],
+  ["Comely Enterprises", "#exp-comely"],
+  ["600+ DSA Solutions", "#exp-msit"],
+  ["Portfolio", "#hero"],
+]);
+
+// These local SVGs are single-color silhouettes. Keep multicolor assets intact.
+const brandColors: Record<string, string> = {
+  LangChain: "#17584d", LangSmith: "#17584d", TypeScript: "#3178c6",
+  Python: "#3776ab", "C++": "#00599c", "Node.js": "#418035",
+  NestJS: "#d51c46", FastAPI: "#008879", Angular: "#d20d43",
+  "React.js": "#0788b6", RabbitMQ: "#e66009", Redis: "#cf3329",
+  PostgreSQL: "#336791", MySQL: "#00758f", MongoDB: "#16803b", Docker: "#1674d9",
+};
+
+function SkillLogo({ name }: { name: string }) {
+  const color = brandColors[name];
+  return color ? (
+    <span className="sk-icon" style={{ backgroundColor: color, maskImage: `url("${getTechIconPath(name)}")` }} />
+  ) : (
+    <TechIcon name={name} size={48} className="sk-icon" />
+  );
+}
+
+function SkillDetails({ skill, close }: { skill: SkillElement; close?: () => void }) {
+  return (
+    <>
+      <div className="sk-identity">
+        <div className="sk-logo" aria-hidden="true"><SkillLogo name={skill.name} /></div>
+        <div>
+          <p className="sk-family">{skill.family}</p>
+          <h3 id={close ? "sk-sheet-title" : "sk-inspector-title"}>{skill.name}</h3>
+        </div>
+      </div>
+      <p className="sk-note">{skill.note}</p>
+      <div className="sk-used">
+        <p>Applied in</p>
+        <ul>
+          {skill.usedIn.map((name) => (
+            <li key={name}>
+              <a href={destinations.get(name)} data-native-scroll="" onClick={close}>
+                {name}
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <path d="M3 8h10m-5-5 5 5-5 5" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+function SkillSheet({ skill, sheet }: {
+  skill: SkillElement;
+  sheet: React.RefObject<HTMLDialogElement | null>;
+}) {
+  const startY = useRef(0);
+  const close = () => sheet.current?.close();
 
   useEffect(() => {
-    const update = () => {
-      const width = window.innerWidth;
-      setColumns(width <= 640 ? 4 : width <= 1100 ? 6 : 8);
+    const small = matchMedia(compact);
+    const onResize = () => {
+      if (!small.matches) sheet.current?.close();
     };
+    small.addEventListener("change", onResize);
+    return () => small.removeEventListener("change", onResize);
+  }, [sheet]);
 
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
+  return (
+    <dialog ref={sheet} className="sk-sheet" aria-labelledby="sk-sheet-title" data-lenis-prevent=""
+      onClick={(event) => { if (event.target === event.currentTarget) close(); }}
+    >
+      <div className="sk-sheet-inner">
+        <div className="sk-sheet-bar"
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.target !== event.currentTarget) return;
+            startY.current = event.clientY;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+            const distance = Math.max(0, event.clientY - startY.current);
+            sheet.current?.style.setProperty("translate", `0 ${distance}px`);
+          }}
+          onPointerUp={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId) && event.clientY - startY.current > 65) close();
+          }}
+          onLostPointerCapture={() => sheet.current?.style.removeProperty("translate")}
+        >
+          <span aria-hidden="true">No. {skill.num}</span>
+          <button type="button" aria-label="Close skill details" onClick={close}>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15" />
+            </svg>
+          </button>
+        </div>
+        <SkillDetails skill={skill} close={close} />
+      </div>
+    </dialog>
+  );
+}
 
-  return columns;
+function tiles(grid: HTMLUListElement) {
+  return Array.from(grid.children) as HTMLLIElement[];
 }
 
 export default function SkillsTable() {
-  const [selectedFamily, setSelectedFamily] = useState<string>("All");
-  const [activeSkill, setActiveSkill] = useState<SkillElement>(SKILLS_LIST[0]);
-  const columns = useGridColumns();
-  const gridRef = useRef<HTMLUListElement | null>(null);
-  const [gridInView, setGridInView] = useState(false);
+  const [filter, setFilter] = useState("All");
+  const [active, setActive] = useState(SKILLS_LIST[0]);
+  const [pinned, setPinned] = useState(false);
+  const grid = useRef<HTMLUListElement>(null);
+  const inspector = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const previous = useRef(new Map<string, DOMRect>());
+  const skills = skillsFor(filter);
 
-  // Reveal the grid once with reference diagonal stagger
   useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-
-    const reducedMotion = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (reducedMotion || typeof IntersectionObserver === "undefined") {
-      requestAnimationFrame(() => setGridInView(true));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setGridInView(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -15% 0px" },
-    );
-
-    observer.observe(grid);
+    const list = grid.current;
+    if (!list || matchMedia(reduced).matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
+      tiles(list).forEach((tile, index) => {
+        const delay = (Math.floor(index / columns) + index % columns) * 21;
+        tile.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+          { duration: 310, delay, fill: "backwards", easing: "ease-out" });
+      });
+    });
+    observer.observe(list);
     return () => observer.disconnect();
   }, []);
+
+  useLayoutEffect(() => {
+    const list = grid.current;
+    if (!list || !previous.current.size) return;
+    // Measure the reflow once, then animate only the tiles that changed position.
+    const positions = tiles(list).map((tile) => {
+      tile.getAnimations().forEach((animation) => animation.cancel());
+      return { tile, from: previous.current.get(tile.dataset.num!), to: tile.getBoundingClientRect() };
+    });
+    previous.current.clear();
+    for (const { tile, from, to } of positions) {
+      const start = from
+        ? { transform: `translate(${from.x - to.x}px,${from.y - to.y}px)` }
+        : { opacity: 0, transform: "scale(.95)" };
+      tile.animate([start, { transform: "none", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" });
+    }
+  }, [filter]);
+
+  function chooseFilter(next: string) {
+    if (next === filter) return;
+    playSound("filter");
+    if (grid.current && !matchMedia(reduced).matches) {
+      for (const tile of tiles(grid.current)) previous.current.set(tile.dataset.num!, tile.getBoundingClientRect());
+    }
+    setFilter(next);
+    setPinned(false);
+    setActive(skillsFor(next)[0]);
+  }
+
+  function select(skill: SkillElement, keyboard: boolean) {
+    playSound("select");
+    setActive(skill);
+    if (matchMedia(compact).matches) {
+      setPinned(false);
+      sheet.current?.showModal();
+    } else if (keyboard) {
+      setPinned(true);
+      requestAnimationFrame(() => inspector.current?.querySelector("a")?.focus());
+    } else {
+      setPinned(!pinned || active !== skill);
+    }
+  }
 
   return (
     <section id="skills" className="sec" aria-labelledby="skills-title">
       <div className="wrap">
-        {/* Top Header */}
-        <div className="sk-top rv">
+        <div className="sk-top">
           <header>
-            <p className="tag">
-              <b>02</b> — Skills
-            </p>
+            <p className="tag"><b>02</b> — Skills</p>
             <h2 className="h2" id="skills-title">
-              The periodic table
-              <br />
-              of my <span className="it">stack.</span>
+              The periodic table<br />of my <span className="it">stack.</span>
             </h2>
           </header>
           <p className="lede">
-            {SKILLS_LIST.length} elements from the résumé across{" "}
-            {SKILL_FAMILIES.length - 1} domains. Hover, focus or tap any tile to
-            inspect its properties and project applications.
+            I use these tools to build AI agents, search documents and deliver messages in real time.
           </p>
         </div>
 
-        {/* Category Filter Chips */}
-        <div
-          className="sk-chips rv"
-          role="group"
-          aria-label="Filter skills by family"
-        >
-          {SKILL_FAMILIES.map((family) => {
-            const count =
-              family === "All"
-                ? SKILLS_LIST.length
-                : SKILLS_LIST.filter((s) => s.family === family).length;
-            const isSelected = selectedFamily === family;
-
-            return (
-              <button
-                key={family}
-                type="button"
-                className="sk-chip"
-                aria-pressed={isSelected}
-                onClick={() => setSelectedFamily(family)}
-              >
-                <span>{family}</span>
-                <small>{count}</small>
-              </button>
-            );
-          })}
+        <div className="sk-chips" role="group" aria-label="Filter skills by family">
+          {filters.map((family) => (
+            <button key={family} type="button" className="sk-chip"
+              aria-pressed={filter === family}
+              onClick={(event) => {
+                chooseFilter(family);
+                event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }}
+            >
+              {family === RECENT && <i className="sk-new" aria-hidden="true" />}
+              {family} <small>{skillsFor(family).length}</small>
+            </button>
+          ))}
         </div>
 
-        {/* Body: Grid + Sticky Inspector */}
-        <div className="sk-body">
-          {/* Periodic Elements Grid */}
-          <ul
-            ref={gridRef}
-            className={`sk-grid ${gridInView ? "sk-in" : ""}`}
-            aria-label="Skills"
-          >
-            {SKILLS_LIST.map((skill, index) => {
-              const isDimmed =
-                selectedFamily !== "All" && skill.family !== selectedFamily;
-              const isSelected = activeSkill.num === skill.num;
-              const delay =
-                (Math.floor(index / columns) + (index % columns)) * 40;
-
-              return (
-                <li key={skill.num}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSkill(skill)}
-                    onMouseEnter={() => setActiveSkill(skill)}
-                    onFocus={() => setActiveSkill(skill)}
-                    aria-label={`${skill.name} — ${skill.family}${
-                      skill.isRecent ? ", recently used" : ""
-                    }`}
-                    aria-pressed={isSelected}
-                    aria-controls="sk-inspector"
-                    className={`sk-tile ${isSelected ? "is-active" : ""} ${
-                      isDimmed ? "is-dim" : ""
-                    }`}
-                    style={{ "--d": `${delay}ms` } as React.CSSProperties}
-                  >
-                    <span className="sk-num" aria-hidden="true">
-                      <span>{skill.num}</span>
-                      {skill.isRecent && (
-                        <i
-                          className="sk-new"
-                          title="Recently used in production"
-                        />
-                      )}
-                    </span>
-                    <span className="sk-sym" aria-hidden="true">
-                      {skill.sym}
-                    </span>
-                    <span className="sk-name" aria-hidden="true">
-                      {skill.name}
-                    </span>
-                    <span className="sk-fam" aria-hidden="true">
-                      {skill.family.split(" ")[0]}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+        <div className={filter === "All" ? "sk-body" : "sk-body sk-filtered"}>
+          <ul className="sk-grid" ref={grid} aria-label="Skills">
+            {skills.map((skill) => (
+              <li key={skill.num} data-num={skill.num} data-family={skill.family}>
+                <button type="button" className="sk-tile"
+                  onClick={(event) => select(skill, event.detail === 0)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse" && !pinned && !matchMedia(compact).matches) setActive(skill);
+                  }}
+                  onFocus={(event) => {
+                    if (event.currentTarget.matches(":focus-visible")) {
+                      setPinned(false);
+                      setActive(skill);
+                    }
+                  }}
+                  aria-label={`${skill.name}, ${skill.family}${skill.isRecent ? ", recently used" : ""}`}
+                  aria-pressed={active === skill}
+                >
+                  <span className="sk-num" aria-hidden="true">{skill.num}{skill.isRecent && <i className="sk-new" />}</span>
+                  <span className="sk-mark" aria-hidden="true"><SkillLogo name={skill.name} /></span>
+                  <span className="sk-name">{skill.name}</span>
+                </button>
+              </li>
+            ))}
           </ul>
 
-          {/* Sticky Inspector Panel */}
-          <aside
-            id="sk-inspector"
-            className="sk-insp"
-            aria-live="polite"
-            aria-label="Skill inspector"
+          <aside ref={inspector} className="sk-insp" aria-label="Skill details" aria-live="polite"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setPinned(false);
+                grid.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+              }
+            }}
           >
             <div className="sk-insp-top">
-              <span>No. {activeSkill.num}</span>
-              <span>{activeSkill.sym}</span>
+              <span>No. {active.num} / {active.sym}</span>
+              {pinned ? (
+                <button type="button" onClick={() => { playSound("filter"); setPinned(false); }}>Unpin ×</button>
+              ) : <span>Click a tile to pin</span>}
             </div>
-
-            <div
-              className="sk-logo"
-              style={
-                {
-                  "--tint": "rgba(164, 71, 31, 0.2)",
-                } as React.CSSProperties
-              }
-            >
-              <div key={activeSkill.name} className="sk-logo-in">
-                <TechIcon
-                  name={activeSkill.name}
-                  size={60}
-                  className="w-[60px] h-[60px] drop-shadow-sm"
-                />
-              </div>
-            </div>
-
-            <h3 title={activeSkill.name}>{activeSkill.name}</h3>
-            <p className="sk-insp-fam">
-              {activeSkill.family}
-              {activeSkill.isRecent && (
-                <span className="text-accent font-medium"> · recently used</span>
-              )}
-            </p>
-            <p className="sk-insp-note">{activeSkill.note}</p>
-
-            <div className="sk-used">
-              <p>Applied in</p>
-              {activeSkill.usedIn.length > 0 ? (
-                <ul>
-                  {activeSkill.usedIn.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <span className="none">Not tied to a featured project</span>
-              )}
+            <div key={active.num} className="sk-content">
+              <SkillDetails skill={active} />
             </div>
           </aside>
+          <SkillSheet sheet={sheet} skill={active} />
         </div>
-
-        {/* Legend */}
-        <p className="sk-legend">
-          <span>
-            <i aria-hidden="true" /> Recently used
-          </span>
-          <span>
-            {SKILLS_LIST.filter((skill) => skill.isRecent).length} of{" "}
-            {SKILLS_LIST.length} elements are in active production use today
-          </span>
-        </p>
       </div>
     </section>
   );

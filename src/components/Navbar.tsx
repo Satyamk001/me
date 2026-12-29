@@ -1,7 +1,29 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { PERSONAL_INFO } from "../data/portfolioData";
+import { playSound, soundEnabled, subscribeToSound, toggleSound } from "../lib/interfaceSounds";
+
+function SoundToggle() {
+  const enabled = useSyncExternalStore(subscribeToSound, soundEnabled, () => true);
+  return (
+    <button
+      type="button"
+      className="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-white/80 text-ink shadow-[0_0_0_1px_var(--line)] backdrop-blur-md transition-colors hover:bg-white hover:text-accent pointer-events-auto"
+      aria-label="Sound effects"
+      aria-pressed={enabled}
+      title={enabled ? "Mute sound effects" : "Enable sound effects"}
+      onClick={toggleSound}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z" />
+        {enabled ? <path d="M16 9a4.5 4.5 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12" />
+          : <path d="m16 10 5 5m0-5-5 5" />}
+      </svg>
+    </button>
+  );
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -160,7 +182,7 @@ export default function Navbar() {
           aria-hidden="true"
         />
 
-        <div className="relative flex items-center justify-between gap-4 px-[var(--gutter)] pt-4 pb-2">
+        <div className="relative flex items-center justify-between gap-2.5 px-[var(--gutter)] pt-4 pb-2">
           {/* Brand mark */}
           <a
             href="#hero"
@@ -175,13 +197,15 @@ export default function Navbar() {
               SK
             </span>
             <span
-              className={`font-semibold tracking-tight text-[15px] transition-all duration-500 whitespace-nowrap ${
+              className={`max-[410px]:hidden md:max-lg:hidden font-semibold tracking-tight text-[15px] transition-all duration-500 whitespace-nowrap ${
                 scrolled ? "opacity-0 -translate-x-2 pointer-events-none" : "opacity-100 translate-x-0"
               }`}
             >
               {PERSONAL_INFO.name}
             </span>
           </a>
+
+          <SoundToggle />
 
           {/* Desktop Floating Pill Menu with Sliding Indicator */}
           <div
@@ -222,7 +246,10 @@ export default function Navbar() {
             ref={toggleRef}
             type="button"
             className="md:hidden pointer-events-auto flex items-center gap-2.5 h-11 px-5 rounded-full text-sm font-semibold bg-white/80 shadow-[0_0_0_1px_rgba(13,13,13,0.1)] backdrop-blur-md text-[#0d0d0d]"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => {
+              playSound("panel");
+              setMenuOpen(!menuOpen);
+            }}
             aria-expanded={menuOpen}
             aria-controls="mobile-overlay"
           >
