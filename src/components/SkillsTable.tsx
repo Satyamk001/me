@@ -308,14 +308,17 @@ export default function SkillsTable() {
                       setActive(skill);
                     }
                   }}
-                  aria-label={`${skill.name}, ${skill.family}${skill.isRecent ? ", recently used" : ""}`}
+                  aria-describedby={`skill-family-${skill.num}`}
                   aria-pressed={small ? undefined : active === skill}
                   aria-haspopup={small ? "dialog" : undefined}
                 >
-                  <span className="sk-num" aria-hidden="true">{skill.num}{skill.isRecent && <i className="sk-new" />}</span>
+                  <span className="sk-num">{skill.num}{skill.isRecent && <i className="sk-new" />}</span>
                   <span className="sk-mark" aria-hidden="true">{showIcons && <SkillLogo name={skill.name} />}</span>
                   <span className="sk-name">{skill.name}</span>
                 </button>
+                <span id={`skill-family-${skill.num}`} hidden>
+                  {skill.family}{skill.isRecent ? ", recently used" : ""}
+                </span>
               </li>
             ))}
           </ul>

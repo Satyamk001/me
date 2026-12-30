@@ -1,5 +1,5 @@
 SATYAM KUMAR
-9582906377 | satyamkmr37@gmail.com | linkedin.com/in/satyamk001 | satyamkumar.dev | github.com/satyamk001
+9582906377 | satyamkmr37@gmail.com | linkedin.com/in/satyamk001 | satyamkumar.site | github.com/satyamk001
 SUMMARY
 Software engineer at MapmyIndia since July 2025. I build backend services with Node.js, TypeScript and Redis. My work helped pages load 40% faster. I also built Byline, a Python research agent that combines keyword, vector and graph search to answer questions with verifiable newsletter citations.
 TECHNICAL SKILLS

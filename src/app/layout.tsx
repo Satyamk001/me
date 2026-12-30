@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { PERSONAL_INFO } from "../data/portfolioData";
+import { siteUrl } from "../lib/site";
 import "./globals.css";
 
 const sansFont = Geist({
@@ -23,54 +24,11 @@ const monoFont = Geist_Mono({
   display: "swap",
 });
 
-const SITE_URL = "https://satyamkumar.dev";
-const TITLE = "Satyam Kumar — Software Engineer | Backend & AI";
-const DESCRIPTION = PERSONAL_INFO.shortBio;
-
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: [
-    "Satyam Kumar",
-    "Software Engineer",
-    "AI Engineer",
-    "LangGraph",
-    "GenAI",
-    "RAG",
-    "Node.js",
-    "TypeScript",
-    "MapmyIndia",
-  ],
-  authors: [{ name: "Satyam Kumar", url: SITE_URL }],
-  creator: "Satyam Kumar",
+  metadataBase: new URL(siteUrl),
+  authors: [{ name: PERSONAL_INFO.name, url: siteUrl }],
+  creator: PERSONAL_INFO.name,
   category: "technology",
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    siteName: "Satyam Kumar",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [
-      {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Satyam Kumar — Software Engineer & AI Engineer",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ["/og.png"],
-  },
 };
 
 export const viewport: Viewport = {

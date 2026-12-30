@@ -237,7 +237,7 @@ export default function ProjectsRail() {
                 >
                   <button
                     type="button" className="wk-spine" tabIndex={active ? -1 : 0}
-                    aria-label={`Open project ${project.title}`} aria-expanded={active}
+                    aria-expanded={active}
                     aria-controls={`wk-${project.id}`}
                     onPointerMove={(event) => {
                       if (active || event.pointerType !== "mouse" || hover.current !== undefined) return;

@@ -432,7 +432,7 @@
     transform: translateX(-50%);
     margin: 0;
     font-weight: 800;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.06em;
     line-height: 0.82;
     font-size: clamp(80px, 20vw, 340px);
     color: transparent;
@@ -440,7 +440,7 @@
     white-space: nowrap;
     user-select: none;
     pointer-events: none;
-    animation: hr-ghost 1.6s var(--ease) both;
+    animation: hr-ghost 1.2s var(--ease) both;
   }
 
   .hr-stage {
@@ -2781,12 +2781,7 @@
 
 @keyframes hr-ghost {
   from {
-    opacity: 0;
-    letter-spacing: 0.04em;
-  }
-  to {
-    opacity: 1;
-    letter-spacing: -0.06em;
+    transform: translateX(-50%) scaleX(1.1);
   }
 }
 

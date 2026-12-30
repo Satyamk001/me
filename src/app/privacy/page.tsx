@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/site";
 import Link from "next/link";
 import { PERSONAL_INFO } from "../../data/portfolioData";
 
-export const metadata: Metadata = {
-  title: "Privacy — Satyam Kumar",
-  description:
-    "What this portfolio does and does not collect: no cookies, no analytics, no tracking.",
-  alternates: { canonical: "/privacy" },
-};
+export const metadata = pageMetadata(
+  "/privacy", "Privacy — Satyam Kumar",
+  "How this portfolio stores your sound preference, handles email links and uses hosting logs.",
+);
 
 export default function PrivacyPage() {
   return (

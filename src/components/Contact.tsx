@@ -330,7 +330,7 @@ export default function Contact() {
           </div>
 
           <div className="cn-portrait">
-            <a href={`mailto:${PERSONAL_INFO.email}`} className="cn-stamp" aria-label="Email Satyam">
+            <a href={`mailto:${PERSONAL_INFO.email}`} className="cn-stamp" aria-label="Say hello · Send an email · Satyam Kumar">
               <svg
                 viewBox="0 0 120 120"
                 className="absolute inset-0 w-full h-full animate-[cn-spin_18s_linear_infinite]"
@@ -347,7 +347,7 @@ export default function Contact() {
                   className="font-mono text-[10px] uppercase tracking-widest fill-[#0d0d0d]"
                 >
                   <textPath href="#circle-text-path" textLength="286" lengthAdjust="spacing">
-                    say hello · send an email · say hello ·
+                    say hello · send an email · Satyam Kumar
                   </textPath>
                 </text>
               </svg>

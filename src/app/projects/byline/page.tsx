@@ -1,21 +1,19 @@
-import type { Metadata } from "next";
+import StructuredData from "../../../components/StructuredData";
+import { pageMetadata, profile, siteUrl } from "../../../lib/site";
 import Link from "next/link";
 import benchmark from "../../../data/bylineBenchmark.json";
-import { PERSONAL_INFO } from "../../../data/portfolioData";
+import { BYLINE_URL, PERSONAL_INFO } from "../../../data/portfolioData";
 import Architecture from "./Architecture";
 import Walkthrough from "./Walkthrough";
 import styles from "./byline.module.css";
 
 const title = "Byline — Newsletter research with citations | Satyam Kumar";
-const description = "Explore a saved research question, follow two citations and compare four ways to retrieve newsletter passages.";
-const url = "/projects/byline";
-
-export const metadata: Metadata = {
-  title, description,
-  alternates: { canonical: url },
-  openGraph: { title, description, url, type: "article" },
-  twitter: { title, description, card: "summary" },
+const description = "See how Byline searches technical newsletters, preserves citations after edits and ranks passages. Explore the architecture and offline benchmark.";
+const preview = {
+  url: "/og-byline.png",
+  alt: "Byline by Satyam Kumar, a newsletter research agent with verifiable citations",
 };
+export const metadata = pageMetadata(BYLINE_URL, title, description, preview, "article");
 
 const methods: Record<string, string> = {
   sparse_bm25: "Keywords",
@@ -88,6 +86,10 @@ function Evaluation() {
 export default function BylinePage() {
   return (
     <div className={styles.page}>
+      <StructuredData data={{
+        "@type": "TechArticle", headline: title, description, author: profile,
+        url: siteUrl + BYLINE_URL, image: siteUrl + preview.url,
+      }} />
       <header className={styles.nav}>
         <Link href="/#project-byline" prefetch={false}><span aria-hidden="true">←</span> Selected work</Link>
         <a href={`mailto:${PERSONAL_INFO.email}`}>Contact Satyam <span aria-hidden="true">↗</span></a>

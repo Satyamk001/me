@@ -200,7 +200,6 @@ export default function Navbar() {
             href="#hero"
             onClick={() => setMenuOpen(false)}
             className="group flex items-center gap-3 rounded-full pointer-events-auto"
-            aria-label="Satyam Kumar — back to top"
           >
             <span
               className={`grid place-items-center w-11 h-11 rounded-full text-[13px] font-bold tracking-tight shadow-[inset_0_0_0_1.5px_#0d0d0d] transition-all duration-500 group-hover:rotate-[360deg] ${
@@ -216,6 +215,7 @@ export default function Navbar() {
             >
               {PERSONAL_INFO.name}
             </span>
+            <span className="sr-only">Back to top</span>
           </a>
 
           <SoundToggle />

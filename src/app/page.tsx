@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import StructuredData from "../components/StructuredData";
+import { pageMetadata, profile, siteUrl } from "../lib/site";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import About from "../components/About";
@@ -10,13 +11,15 @@ import Contact from "../components/Contact";
 import SmoothScroll from "../components/SmoothScroll";
 import { achievements } from "../data/achievements";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+const title = "Satyam Kumar — Software Engineer | Backend & AI";
+export const metadata = pageMetadata("/", title, profile.description);
 
 export default function Home() {
   return (
     <>
+      <StructuredData data={{
+        "@type": "ProfilePage", name: title, url: `${siteUrl}/`, mainEntity: profile,
+      }} />
       <SmoothScroll />
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
