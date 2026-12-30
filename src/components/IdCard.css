@@ -241,7 +241,12 @@
 
 @media (max-width: 767px) {
   .id-stage {
-    margin: 1rem 0 1.5rem;
+    margin: 0 0 1rem;
+  }
+
+  /* Reserve the shorter cord's space even before the animation initializes. */
+  .id-strap {
+    aspect-ratio: 280 / var(--mobile-pivot);
   }
 }
 

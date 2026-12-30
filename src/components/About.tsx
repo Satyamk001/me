@@ -6,8 +6,8 @@ const facts = [
   ["Based in", PERSONAL_INFO.location],
   ["Current role", `Associate Software Developer at ${PERSONAL_INFO.currentCompany}`],
   ["Experience", <ExperienceDuration key="experience" />],
-  ["Education", `B.Tech in ECE · ${PERSONAL_INFO.specialization} specialization · MSIT Delhi, 2025`],
-  ["Algorithms", `${PERSONAL_INFO.dsaCount} problems solved on LeetCode and GeeksforGeeks`],
+  ["Education", `B.Tech in ECE (${PERSONAL_INFO.specialization}) · MSIT Delhi, 2025`],
+  ["Algorithms", `${PERSONAL_INFO.dsaCount} solved on LeetCode and GeeksforGeeks`],
 ] as const;
 
 export default function About() {
@@ -30,17 +30,17 @@ export default function About() {
             It searches newsletters and cites the passages behind each answer.
           </p>
 
-          <h3 className="mt-9 mb-3 text-lg font-semibold tracking-tight">Quick facts</h3>
-          <dl className="divide-y divide-line border-y border-line text-sm">
+          <h3 className="sr-only md:not-sr-only md:mt-9 md:mb-3 text-lg font-semibold tracking-tight">Quick facts</h3>
+          <dl className="mt-5 md:mt-0 divide-y divide-line border-y border-line text-sm">
             {facts.map(([label, value]) => (
-              <div key={label} className="grid grid-cols-[6rem_1fr] gap-3 py-3 sm:grid-cols-[8rem_1fr]">
+              <div key={label} className="grid grid-cols-[5.25rem_1fr] gap-3 py-2 md:py-3 sm:grid-cols-[8rem_1fr]">
                 <dt className="text-mute">{label}</dt>
                 <dd className="font-medium">{value}</dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-7 flex flex-wrap items-center gap-2">
+          <div className="mt-5 md:mt-7 flex flex-wrap items-center gap-2">
             <a
               href={PERSONAL_INFO.github}
               target="_blank"

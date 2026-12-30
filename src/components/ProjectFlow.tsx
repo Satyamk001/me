@@ -1,7 +1,11 @@
 import type { Project } from "../data/portfolioData";
 import TechIcon from "./TechIcon";
 
-export function ProjectFlow({ flow, active }: { flow: Project["flow"]; active?: string[] }) {
+export function ProjectFlow({ flow, active, showIcons = true }: {
+  flow: Project["flow"];
+  active?: string[];
+  showIcons?: boolean;
+}) {
   return (
     <figure className="wk-flow" data-tracing={active ? "" : undefined}>
       <figcaption>System flow</figcaption>
@@ -24,7 +28,7 @@ export function ProjectFlow({ flow, active }: { flow: Project["flow"]; active?: 
               )}
               {row.map((node) => (
                 <span key={node.label} className="wk-node" data-active={active?.includes(node.label) || undefined}>
-                  <span aria-hidden="true"><TechIcon name={node.icon} size={20} /></span>
+                  <span aria-hidden="true">{showIcons && <TechIcon name={node.icon} size={20} />}</span>
                   {node.label}
                 </span>
               ))}

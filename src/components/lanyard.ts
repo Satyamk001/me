@@ -1,8 +1,10 @@
 import { playSound } from "../lib/interfaceSounds";
 
 export const strapLength = 242;
+const mobileStrapLength = 112;
 const claspLength = 75;
 export const restingPivotY = strapLength + claspLength;
+export const mobilePivotY = mobileStrapLength + claspLength;
 
 export function cordPath(side: -1 | 1, x = 0, y = strapLength, bend = 0) {
   return `M${side * 107} 0 Q${side * 66 + x * .35 + bend} ${y * .56} ${x} ${y}`;
@@ -21,6 +23,8 @@ type Grab = {
 };
 
 export function attachLanyard(stage: HTMLDivElement) {
+  const svg = stage.querySelector<SVGSVGElement>(".id-strap")!;
+  const mobile = window.matchMedia("(max-width: 767px)");
   const badge = stage.querySelector<HTMLElement>("[data-badge]")!;
   const button = badge.querySelector("button")!;
   const left = stage.querySelector("[data-cord=left]")!;
@@ -44,8 +48,9 @@ export function attachLanyard(stage: HTMLDivElement) {
 
   function render() {
     // The SVG is 280 units wide. Its 75-unit clasp ends at the sleeve's pivot.
-    const x = -strapLength * Math.sin(strap);
-    const y = strapLength * Math.cos(strap);
+    const length = mobile.matches ? mobileStrapLength : strapLength;
+    const x = -length * Math.sin(strap);
+    const y = length * Math.cos(strap);
     const twist = .4 * angle + .6 * strap;
     const pivotX = x - claspLength * Math.sin(twist);
     const pivotY = y + claspLength * Math.cos(twist);
@@ -55,7 +60,7 @@ export function attachLanyard(stage: HTMLDivElement) {
     clasp.setAttribute("transform", `translate(${x} ${y}) rotate(${twist * 180 / Math.PI})`);
 
     const yaw = clamp(speed * .12 + (angle - strap) * .15, .45);
-    badge.style.transform = `translate(${pivotX / 2.8}%, ${(pivotY - restingPivotY) / 4.3}%) rotate(${angle}rad) rotateY(${yaw}rad)`;
+    badge.style.transform = `translate(${pivotX / 2.8}%, ${(pivotY - length - claspLength) / 4.3}%) rotate(${angle}rad) rotateY(${yaw}rad)`;
     badge.style.setProperty("--shine", `${50 + yaw * 120 + angle * 24}%`);
     // Keep the cast shadow pointing down and right as the insert rotates.
     const light = .87 - angle;
@@ -161,6 +166,7 @@ export function attachLanyard(stage: HTMLDivElement) {
 
   function reset() {
     cancelAnimationFrame(frame);
+    svg.viewBox.baseVal.height = mobile.matches ? mobilePivotY : restingPivotY;
     grab = null;
     frame = angle = speed = strap = strapSpeed = lastMove = 0;
     swingDirection = 0;
@@ -177,6 +183,7 @@ export function attachLanyard(stage: HTMLDivElement) {
     }
   }, { threshold: .25 });
 
+  reset();
   observer.observe(stage);
   const events = new AbortController();
   const options = { signal: events.signal };
@@ -185,6 +192,7 @@ export function attachLanyard(stage: HTMLDivElement) {
   button.addEventListener("lostpointercapture", release, options);
   button.addEventListener("click", click, options);
   reduced.addEventListener("change", reset, options);
+  mobile.addEventListener("change", reset, options);
 
   return () => {
     events.abort();

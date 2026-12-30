@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import type { Project } from "../data/portfolioData";
 import { playSound } from "../lib/interfaceSounds";
 import { ProjectFlow } from "./ProjectFlow";
-import { ProjectDemo } from "./ProjectDemo";
 import TechIcon from "./TechIcon";
 import "./ProjectDialog.css";
 
 export type ProjectView = "demo" | "study";
+
+const ProjectDemo = dynamic(() => import("./ProjectDemo").then((module) => module.ProjectDemo), {
+  loading: () => <p role="status">Loading demo…</p>,
+});
 
 const headings = {
   problem: "The problem",
@@ -31,23 +35,34 @@ function CaseStudy({ project }: { project: Project }) {
   );
 }
 
-export function ProjectDialog({ project, initialView, onClose }: {
+export function ProjectDialog({ project, view, onViewChange, onClose }: {
   project: Project;
-  initialView: ProjectView;
+  view: ProjectView;
+  onViewChange: (view: ProjectView) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState(initialView);
+  // Keep an in-progress demo intact while reading the case study.
+  const [demoStarted, setDemoStarted] = useState(view === "demo");
 
   useEffect(() => {
+    const card = document.getElementById(`project-${project.id}`);
+    const opener = document.activeElement;
     dialog.current?.showModal();
-  }, []);
+    return () => {
+      // Back can unmount an open dialog without the browser restoring focus.
+      if (!card || location.hash !== `#${card.id}`) return;
+      const target = opener instanceof HTMLElement && card.contains(opener) ? opener : card;
+      target.focus({ preventScroll: true });
+    };
+  }, [project.id]);
 
   function changeView(next: ProjectView) {
     if (next === view) return;
     playSound("filter");
-    setView(next);
+    if (next === "demo") setDemoStarted(true);
+    onViewChange(next);
     content.current?.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -78,7 +93,7 @@ export function ProjectDialog({ project, initialView, onClose }: {
           </div>
         </header>
         <div className="pd-content" ref={content} tabIndex={0} role="region" aria-label={view === "demo" ? "Interactive demo" : "Case study"}>
-          <div hidden={view !== "demo"}><ProjectDemo project={project} /></div>
+          {(demoStarted || view === "demo") && <div hidden={view !== "demo"}><ProjectDemo project={project} /></div>}
           {view === "study" && <CaseStudy project={project} />}
           {project.source && (
             <a href={project.source.url} className="btn-quiet pd-source" target="_blank" rel="noreferrer">

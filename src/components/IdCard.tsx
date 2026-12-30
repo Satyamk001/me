@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { PERSONAL_INFO as person } from "../data/portfolioData";
-import { attachLanyard, cordPath, restingPivotY, strapLength } from "./lanyard";
+import { attachLanyard, cordPath, mobilePivotY, restingPivotY, strapLength } from "./lanyard";
 import { playSound } from "../lib/interfaceSounds";
 import ExperienceDuration from "./ExperienceDuration";
 import "./IdCard.css";
@@ -17,7 +17,8 @@ const highlights = [
 
 function Lanyard() {
   return (
-    <svg className="id-strap" viewBox={`-140 0 280 ${restingPivotY}`} aria-hidden="true">
+    <svg className="id-strap" viewBox={`-140 0 280 ${restingPivotY}`} aria-hidden="true"
+      style={{ "--mobile-pivot": mobilePivotY } as CSSProperties}>
       <defs>
         <linearGradient id="clasp-steel">
           <stop stopColor="#434343" />

@@ -3,16 +3,23 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { PROJECTS_LIST, type Project } from "../data/portfolioData";
 import { playSound } from "../lib/interfaceSounds";
+import { useNearViewport } from "../lib/useNearViewport";
 import TechIcon from "./TechIcon";
+import TapButton from "./TapButton";
 import { ProjectFlow } from "./ProjectFlow";
 import { ProjectDialog, type ProjectView } from "./ProjectDialog";
 
 const last = PROJECTS_LIST.length - 1;
 const stacked = "(max-width: 1024px)";
 
-function ProjectCard({ project, active, open }: {
+function projectHash(index: number) {
+  return `#project-${PROJECTS_LIST[index].id}`;
+}
+
+function ProjectCard({ project, active, showIcons, open }: {
   project: Project;
   active: boolean;
+  showIcons: boolean;
   open: (view: ProjectView) => void;
 }) {
   return (
@@ -41,13 +48,13 @@ function ProjectCard({ project, active, open }: {
         <ul className="wk-tech" aria-label="Tech stack">
           {project.techStack.map((tech) => (
             <li key={tech}>
-              <span aria-hidden="true"><TechIcon name={tech} size={14} /></span>
+              <span aria-hidden="true">{showIcons && <TechIcon name={tech} size={14} />}</span>
               {tech}
             </li>
           ))}
         </ul>
       </div>
-      <ProjectFlow flow={project.flow} />
+      <ProjectFlow flow={project.flow} showIcons={showIcons} />
     </div>
   );
 }
@@ -56,9 +63,9 @@ export default function ProjectsRail() {
   const [current, setCurrent] = useState(0);
   const [view, setView] = useState<ProjectView | null>(null);
   const hover = useRef<number | undefined>(undefined);
-  const handledTap = useRef(false);
   const drag = useRef<{ id: number; x: number; y: number; dx: number } | null>(null);
   const rail = useRef<HTMLDivElement>(null);
+  const railVisible = useNearViewport(rail, "0px");
 
   function cancelHover() {
     window.clearTimeout(hover.current);
@@ -69,15 +76,50 @@ export default function ProjectsRail() {
     cancelHover();
     if (index < 0 || index > last || index === current) return;
     if (!preview) playSound("panel");
+    history.replaceState(null, "", projectHash(index));
     setCurrent(index);
+  }
+
+  function showDetails(next: ProjectView) {
+    cancelHover();
+    const card = projectHash(current);
+    const url = `${card}/${next}`;
+    if (!view) {
+      playSound("panel");
+      // Back should close the dialog on this card, even after scrolling here.
+      history.replaceState(null, "", card);
+      history.pushState({ projectDialog: true }, "", url);
+    } else {
+      history.replaceState({ projectDialog: history.state?.projectDialog }, "", url);
+    }
+    setView(next);
+  }
+
+  function closeDetails() {
+    if (history.state?.projectDialog) {
+      history.back();
+    } else {
+      // A shared URL may be the first page in the visitor's history.
+      history.replaceState(null, "", projectHash(current));
+      setView(null);
+    }
   }
 
   useEffect(() => {
     function openFromHash() {
-      const index = PROJECTS_LIST.findIndex(({ id }) => location.hash === `#project-${id}`);
-      if (index !== -1) {
-        cancelHover();
-        setCurrent(index);
+      cancelHover();
+      const [card, detail] = location.hash.split("/");
+      const index = PROJECTS_LIST.findIndex((_, i) => card === projectHash(i));
+      if (index === -1) {
+        setView(null);
+        return;
+      }
+      setCurrent(index);
+      if (detail === "demo" || detail === "study") {
+        document.getElementById(card.slice(1))?.scrollIntoView({ behavior: "instant" });
+        setView(detail);
+      } else {
+        setView(null);
       }
     }
     openFromHash();
@@ -145,26 +187,16 @@ export default function ProjectsRail() {
               <span className="sr-only"> {PROJECTS_LIST[current].title}</span>
             </span>
             {[-1, 1].map((step) => (
-              <button
+              <TapButton
                 key={step} type="button" aria-label={step < 0 ? "Previous project" : "Next project"}
                 aria-disabled={current + step < 0 || current + step > last}
-                onPointerDown={() => { handledTap.current = false; }}
-                onPointerUp={(event) => {
-                  // A recent swipe can suppress the browser's synthesized click.
-                  if (event.pointerType !== "touch" || !event.isPrimary) return;
-                  handledTap.current = true;
-                  const target = document.elementFromPoint(event.clientX, event.clientY);
-                  if (event.currentTarget.contains(target)) select(current + step);
-                }}
-                onClick={(event) => {
-                  if (!handledTap.current || event.detail === 0) select(current + step);
-                }}
+                onPress={() => select(current + step)}
               >
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path transform={step < 0 ? "rotate(180 12 12)" : undefined} d="M4 12h16m-7-7 7 7-7 7" />
                 </svg>
-              </button>
+              </TapButton>
             ))}
           </div>
         </div>
@@ -216,18 +248,15 @@ export default function ProjectsRail() {
                       <path d="M10 3v14M3 10h14" />
                     </svg>
                   </button>
-                  <ProjectCard project={project} active={active} open={(next) => {
-                    cancelHover();
-                    playSound("panel");
-                    setView(next);
-                  }} />
+                  <ProjectCard project={project} active={active} showIcons={active || railVisible} open={showDetails} />
                 </article>
               );
             })}
           </div>
         </div>
         {view && (
-          <ProjectDialog key={current} project={PROJECTS_LIST[current]} initialView={view} onClose={() => setView(null)} />
+          <ProjectDialog key={current} project={PROJECTS_LIST[current]} view={view}
+            onViewChange={showDetails} onClose={closeDetails} />
         )}
       </div>
     </section>

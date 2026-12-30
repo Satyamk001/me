@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { PERSONAL_INFO } from "../data/portfolioData";
+import TapButton from "./TapButton";
 import { playSound, soundEnabled, subscribeToSound, toggleSound } from "../lib/interfaceSounds";
 
 function SoundToggle() {
@@ -254,11 +255,11 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <button
+          <TapButton
             ref={toggleRef}
             type="button"
             className="md:hidden pointer-events-auto flex items-center gap-2.5 h-11 px-5 rounded-full text-sm font-semibold bg-white/80 shadow-[0_0_0_1px_rgba(13,13,13,0.1)] backdrop-blur-md text-[#0d0d0d]"
-            onClick={() => {
+            onPress={() => {
               playSound("panel");
               setMenuOpen(!menuOpen);
             }}
@@ -278,7 +279,7 @@ export default function Navbar() {
                 }`}
               />
             </span>
-          </button>
+          </TapButton>
         </div>
       </nav>
 

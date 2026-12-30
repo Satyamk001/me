@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { getImageProps } from "next/image";
+import { useNearViewport } from "../lib/useNearViewport";
 import { playSound } from "../lib/interfaceSounds";
 import { PERSONAL_INFO } from "../data/portfolioData";
 
@@ -10,6 +12,7 @@ export default function Contact() {
   const email = useRef<HTMLAnchorElement>(null);
   const resetTimer = useRef<number | undefined>(undefined);
   const mosaicRef = useRef<HTMLDivElement>(null);
+  const loadPortrait = useNearViewport(mosaicRef);
 
   useEffect(() => () => clearTimeout(resetTimer.current), []);
 
@@ -43,7 +46,15 @@ export default function Contact() {
 
   useEffect(() => {
     const mosaicEl = mosaicRef.current;
-    if (!mosaicEl) return;
+    if (!mosaicEl || !loadPortrait) return;
+
+    // Decode a single, density-appropriate photo before revealing the 80 tiles.
+    const { props } = getImageProps({ src: PERSONAL_INFO.avatar, alt: "", width: 360, height: 360 });
+    const portrait = new Image();
+    portrait.srcset = props.srcSet ?? "";
+    portrait.src = props.src;
+    const decoded = portrait.decode().then(() => portrait.currentSrc, () => PERSONAL_INFO.avatar);
+    let disposed = false;
 
     const tiles = Array.from(mosaicEl.querySelectorAll<HTMLElement>(".mo-t"));
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -94,9 +105,13 @@ export default function Contact() {
       (entries) => {
         const [entry] = entries;
         if (entry.isIntersecting) {
-          mosaicEl.classList.add("is-in");
-          revealTimer = window.setTimeout(() => mosaicEl.classList.add("is-live"), 1150);
           observer.disconnect();
+          decoded.then((src) => {
+            if (disposed) return;
+            mosaicEl.style.setProperty("--src", `url("${src}")`);
+            mosaicEl.classList.add("is-in");
+            revealTimer = window.setTimeout(() => mosaicEl.classList.add("is-live"), 1150);
+          });
         }
       },
       { threshold: 0.25 }
@@ -108,6 +123,7 @@ export default function Contact() {
     reduced.addEventListener("change", handlePointerLeave);
 
     return () => {
+      disposed = true;
       observer.disconnect();
       window.clearTimeout(revealTimer);
       mosaicEl.removeEventListener("pointermove", handlePointerMove);
@@ -115,7 +131,7 @@ export default function Contact() {
       reduced.removeEventListener("change", handlePointerLeave);
       cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [loadPortrait]);
 
   // Generate 8x10 mosaic tiles with sliced background image coordinates
   const mosaicTiles = [];
@@ -344,7 +360,6 @@ export default function Contact() {
               className="mo max-w-[360px]"
               role="img"
               aria-label={`Interactive portrait mosaic of ${PERSONAL_INFO.name}`}
-              style={{ "--src": "url(/my_image.jpeg)" } as React.CSSProperties}
             >
               <div className="mo-grid" aria-hidden="true">
                 {mosaicTiles}
@@ -370,12 +385,6 @@ export default function Contact() {
             <a
               href="#hero"
               className="cn-top"
-              onClick={(event) => {
-                if (event.detail !== 0) return;
-                requestAnimationFrame(() => {
-                  document.querySelector<HTMLAnchorElement>('nav a[href="#hero"]')?.focus({ preventScroll: true });
-                });
-              }}
             >
               Back to top
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

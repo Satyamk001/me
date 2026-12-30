@@ -9,6 +9,7 @@ import {
 } from "../data/portfolioData";
 import TechIcon, { getTechIconPath } from "./TechIcon";
 import { playSound } from "../lib/interfaceSounds";
+import { useNearViewport } from "../lib/useNearViewport";
 
 const RECENT = "Recently used";
 const filters = [SKILL_FAMILIES[0], RECENT, ...SKILL_FAMILIES.slice(1)];
@@ -149,6 +150,7 @@ export default function SkillsTable() {
   const [active, setActive] = useState(SKILLS_LIST[0]);
   const [pinned, setPinned] = useState(false);
   const grid = useRef<HTMLUListElement>(null);
+  const showIcons = useNearViewport(grid);
   const inspector = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const previous = useRef(new Map<string, DOMRect>());
@@ -302,7 +304,7 @@ export default function SkillsTable() {
                   aria-haspopup={small ? "dialog" : undefined}
                 >
                   <span className="sk-num" aria-hidden="true">{skill.num}{skill.isRecent && <i className="sk-new" />}</span>
-                  <span className="sk-mark" aria-hidden="true"><SkillLogo name={skill.name} /></span>
+                  <span className="sk-mark" aria-hidden="true">{showIcons && <SkillLogo name={skill.name} />}</span>
                   <span className="sk-name">{skill.name}</span>
                 </button>
               </li>
