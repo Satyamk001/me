@@ -1,0 +1,191 @@
+{
+  "suite": "golden_v1",
+  "passages": 7,
+  "questions": [
+    {
+      "id": "q-lexical-01",
+      "question": "Where are `create_function` and `uq_passages_article_chunk` defined and used?",
+      "expected": [
+        "p-nm-01",
+        "p-nm-03"
+      ]
+    },
+    {
+      "id": "q-lexical-02",
+      "question": "How do `inngest.Throttle` and `If-None-Match` protect upstream servers?",
+      "expected": [
+        "p-nm-02",
+        "p-nm-03"
+      ]
+    },
+    {
+      "id": "q-semantic-01",
+      "question": "How does checkpointing prevent paying twice when a workflow crashes halfway?",
+      "expected": [
+        "p-nm-01"
+      ]
+    },
+    {
+      "id": "q-semantic-02",
+      "question": "Can spending more inference budget at generation time beat training a bigger model?",
+      "expected": [
+        "p-aa-02"
+      ]
+    },
+    {
+      "id": "q-disagreement-01",
+      "question": "Do our publications agree on whether RAG needs a second-stage reranker?",
+      "expected": [
+        "p-nm-02",
+        "p-da-01"
+      ]
+    },
+    {
+      "id": "q-disagreement-02",
+      "question": "How do different authors compare small language models against frontier models for agents?",
+      "expected": [
+        "p-aa-01",
+        "p-da-02"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "sparse_bm25",
+      "recall": 0.9167,
+      "mrr": 0.8889,
+      "rankings": {
+        "q-lexical-01": [
+          "p-nm-01",
+          "p-nm-03"
+        ],
+        "q-lexical-02": [
+          "p-nm-02",
+          "p-nm-03"
+        ],
+        "q-semantic-01": [
+          "p-da-01",
+          "p-da-02",
+          "p-nm-01",
+          "p-nm-02"
+        ],
+        "q-semantic-02": [
+          "p-aa-02",
+          "p-da-02"
+        ],
+        "q-disagreement-01": [
+          "p-da-01"
+        ],
+        "q-disagreement-02": [
+          "p-aa-01",
+          "p-da-02",
+          "p-aa-02",
+          "p-da-01",
+          "p-nm-01"
+        ]
+      }
+    },
+    {
+      "id": "dense_pgvector",
+      "recall": 0.6667,
+      "mrr": 0.5833,
+      "rankings": {
+        "q-lexical-01": [],
+        "q-lexical-02": [],
+        "q-semantic-01": [
+          "p-nm-01",
+          "p-da-01",
+          "p-da-02",
+          "p-nm-02"
+        ],
+        "q-semantic-02": [
+          "p-da-02",
+          "p-aa-02"
+        ],
+        "q-disagreement-01": [
+          "p-da-01",
+          "p-nm-02"
+        ],
+        "q-disagreement-02": [
+          "p-da-02",
+          "p-aa-01",
+          "p-nm-02",
+          "p-da-01"
+        ]
+      }
+    },
+    {
+      "id": "hybrid_2way_rrf_k60",
+      "recall": 1.0,
+      "mrr": 0.9167,
+      "rankings": {
+        "q-lexical-01": [
+          "p-nm-01",
+          "p-nm-03"
+        ],
+        "q-lexical-02": [
+          "p-nm-02",
+          "p-nm-03"
+        ],
+        "q-semantic-01": [
+          "p-da-01",
+          "p-nm-01",
+          "p-da-02",
+          "p-nm-02"
+        ],
+        "q-semantic-02": [
+          "p-aa-02",
+          "p-da-02"
+        ],
+        "q-disagreement-01": [
+          "p-da-01",
+          "p-nm-02"
+        ],
+        "q-disagreement-02": [
+          "p-aa-01",
+          "p-da-02",
+          "p-da-01",
+          "p-aa-02",
+          "p-nm-02"
+        ]
+      }
+    },
+    {
+      "id": "hybrid_3way_rrf_k60",
+      "recall": 1.0,
+      "mrr": 1.0,
+      "rankings": {
+        "q-lexical-01": [
+          "p-nm-01",
+          "p-nm-03"
+        ],
+        "q-lexical-02": [
+          "p-nm-03",
+          "p-nm-01",
+          "p-nm-02"
+        ],
+        "q-semantic-01": [
+          "p-nm-01",
+          "p-da-01",
+          "p-da-02",
+          "p-nm-02"
+        ],
+        "q-semantic-02": [
+          "p-aa-02",
+          "p-da-02"
+        ],
+        "q-disagreement-01": [
+          "p-da-01",
+          "p-nm-02"
+        ],
+        "q-disagreement-02": [
+          "p-aa-01",
+          "p-da-02",
+          "p-da-01",
+          "p-aa-02",
+          "p-nm-02"
+        ]
+      }
+    }
+  ]
+}

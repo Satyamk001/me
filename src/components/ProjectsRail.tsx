@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import Link from "next/link";
 import { PROJECTS_LIST, type Project } from "../data/portfolioData";
 import { playSound } from "../lib/interfaceSounds";
 import { useNearViewport } from "../lib/useNearViewport";
@@ -38,12 +39,18 @@ function ProjectCard({ project, active, showIcons, open }: {
             </svg>
             Try demo
           </button>
-          <button type="button" className="btn-quiet" aria-haspopup="dialog" onClick={() => open("study")}>
-            Case study
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <path d="M3 13 13 3M4 3h9v9" />
-            </svg>
-          </button>
+          {project.caseStudyUrl ? (
+            <Link href={project.caseStudyUrl} prefetch={false} className="btn-quiet">
+              Case study <span aria-hidden="true">→</span>
+            </Link>
+          ) : (
+            <button type="button" className="btn-quiet" aria-haspopup="dialog" onClick={() => open("study")}>
+              Case study
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M3 13 13 3M4 3h9v9" />
+              </svg>
+            </button>
+          )}
         </div>
         <ul className="wk-tech" aria-label="Tech stack">
           {project.techStack.map((tech) => (

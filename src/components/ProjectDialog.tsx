@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import type { Project } from "../data/portfolioData";
 import { playSound } from "../lib/interfaceSounds";
 import { ProjectFlow } from "./ProjectFlow";
@@ -48,9 +49,13 @@ export function ProjectDialog({ project, view, onViewChange, onClose }: {
 
   useEffect(() => {
     const card = document.getElementById(`project-${project.id}`);
+    if (!location.hash.startsWith(`#project-${project.id}/`)) return;
     const opener = document.activeElement;
-    dialog.current?.showModal();
+    const modal = dialog.current;
+    modal?.showModal();
     return () => {
+      // A cached route can keep the dialog element when the page is hidden.
+      modal?.close();
       // Back can unmount an open dialog without the browser restoring focus.
       if (!card || location.hash !== `#${card.id}`) return;
       const target = opener instanceof HTMLElement && card.contains(opener) ? opener : card;
@@ -72,16 +77,19 @@ export function ProjectDialog({ project, view, onViewChange, onClose }: {
       className="pd"
       aria-labelledby="pd-title"
       data-lenis-prevent=""
-      onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close();
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <div className="pd-shell">
         <header className="pd-head">
           <div className="pd-title-row">
             <h2 id="pd-title">{project.title}</h2>
-            <button className="pd-close" type="button" aria-label="Close project" onClick={() => dialog.current?.close()}>
+            <button className="pd-close" type="button" aria-label="Close project" onClick={onClose}>
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d="m6 6 12 12M18 6 6 18" />
               </svg>
@@ -95,6 +103,11 @@ export function ProjectDialog({ project, view, onViewChange, onClose }: {
         <div className="pd-content" ref={content} tabIndex={0} role="region" aria-label={view === "demo" ? "Interactive demo" : "Case study"}>
           {(demoStarted || view === "demo") && <div hidden={view !== "demo"}><ProjectDemo project={project} /></div>}
           {view === "study" && <CaseStudy project={project} />}
+          {project.caseStudyUrl && (
+            <Link href={project.caseStudyUrl} prefetch={false} className="btn-quiet pd-source">
+              Explore the full case study →
+            </Link>
+          )}
           {project.source && (
             <a href={project.source.url} className="btn-quiet pd-source" target="_blank" rel="noreferrer">
               <span aria-hidden="true"><TechIcon name="GitHub" size={17} /></span>

@@ -25,6 +25,7 @@ export interface Project {
   techStack: string[];
   flow: [FlowRow, FlowRow, FlowRow];
   source?: { label: string; url: string };
+  caseStudyUrl?: string;
   study: {
     problem: string;
     decision: string;
@@ -375,6 +376,7 @@ export const PROJECTS_LIST: Project[] = [
     id: "byline",
     num: "01",
     title: "Byline",
+    caseStudyUrl: "/projects/byline",
     kicker: "Featured · Newsletter research",
     desc: "Ask a question across three technical newsletters and trace the answer to the passages behind it, even after an article changes.",
     features: [
