@@ -65,10 +65,10 @@ export default function ProjectsRail() {
     hover.current = undefined;
   }
 
-  function select(index: number) {
+  function select(index: number, preview = false) {
     cancelHover();
     if (index < 0 || index > last || index === current) return;
-    playSound("panel");
+    if (!preview) playSound("panel");
     setCurrent(index);
   }
 
@@ -202,7 +202,7 @@ export default function ProjectsRail() {
                     aria-controls={`wk-${project.id}`}
                     onPointerMove={(event) => {
                       if (active || event.pointerType !== "mouse" || hover.current !== undefined) return;
-                      hover.current = window.setTimeout(() => select(index), 140);
+                      hover.current = window.setTimeout(() => select(index, true), 140);
                     }}
                     onPointerLeave={cancelHover}
                     onClick={(event) => {

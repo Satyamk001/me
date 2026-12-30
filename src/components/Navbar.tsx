@@ -5,11 +5,11 @@ import { PERSONAL_INFO } from "../data/portfolioData";
 import { playSound, soundEnabled, subscribeToSound, toggleSound } from "../lib/interfaceSounds";
 
 function SoundToggle() {
-  const enabled = useSyncExternalStore(subscribeToSound, soundEnabled, () => true);
+  const enabled = useSyncExternalStore(subscribeToSound, soundEnabled, () => false);
   return (
     <button
       type="button"
-      className="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-white/80 text-ink shadow-[0_0_0_1px_var(--line)] backdrop-blur-md transition-colors hover:bg-white hover:text-accent pointer-events-auto"
+      className="sound-toggle ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-white/80 text-ink shadow-[0_0_0_1px_var(--line)] backdrop-blur-md hover:bg-white hover:text-accent pointer-events-auto"
       aria-label="Sound effects"
       aria-pressed={enabled}
       title={enabled ? "Mute sound effects" : "Enable sound effects"}
@@ -18,8 +18,9 @@ function SoundToggle() {
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 9h4l5-4v14l-5-4H3z" />
-        {enabled ? <path d="M16 9a4.5 4.5 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12" />
-          : <path d="m16 10 5 5m0-5-5 5" />}
+        <path className="sound-wave" d="M16 9a4.5 4.5 0 0 1 0 6" />
+        <path className="sound-wave" d="M19 6a8.5 8.5 0 0 1 0 12" />
+        <path className="sound-muted" d="m16 10 5 5m0-5-5 5" />
       </svg>
     </button>
   );
@@ -345,7 +346,7 @@ export default function Navbar() {
             rel="noopener noreferrer"
             className="hover:text-[#0d0d0d]"
           >
-            Résumé (PDF) ↗
+            Resume (PDF) ↗
           </a>
         </div>
       </div>

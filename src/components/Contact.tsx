@@ -33,6 +33,7 @@ export default function Contact() {
   };
 
   const triggerHop = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = e.currentTarget;
     if (!el.classList.contains("hop")) {
       el.classList.add("hop");
@@ -45,6 +46,7 @@ export default function Contact() {
     if (!mosaicEl) return;
 
     const tiles = Array.from(mosaicEl.querySelectorAll<HTMLElement>(".mo-t"));
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let rafId = 0;
     let revealTimer = 0;
     let pointerX = -10000;
@@ -70,6 +72,7 @@ export default function Contact() {
     };
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (reduced.matches || e.pointerType === "touch") return;
       pointerX = e.clientX;
       pointerY = e.clientY;
       if (!rafId) {
@@ -78,6 +81,7 @@ export default function Contact() {
     };
 
     const handlePointerLeave = () => {
+      if (pointerX === -10000) return;
       pointerX = -10000;
       pointerY = -10000;
       if (!rafId) {
@@ -91,7 +95,7 @@ export default function Contact() {
         const [entry] = entries;
         if (entry.isIntersecting) {
           mosaicEl.classList.add("is-in");
-          revealTimer = window.setTimeout(() => mosaicEl.classList.add("is-live"), 1600);
+          revealTimer = window.setTimeout(() => mosaicEl.classList.add("is-live"), 1150);
           observer.disconnect();
         }
       },
@@ -101,12 +105,14 @@ export default function Contact() {
 
     mosaicEl.addEventListener("pointermove", handlePointerMove);
     mosaicEl.addEventListener("pointerleave", handlePointerLeave);
+    reduced.addEventListener("change", handlePointerLeave);
 
     return () => {
       observer.disconnect();
       window.clearTimeout(revealTimer);
       mosaicEl.removeEventListener("pointermove", handlePointerMove);
       mosaicEl.removeEventListener("pointerleave", handlePointerLeave);
+      reduced.removeEventListener("change", handlePointerLeave);
       cancelAnimationFrame(rafId);
     };
   }, []);
@@ -116,7 +122,7 @@ export default function Contact() {
   for (let r = 0; r < 10; r++) {
     for (let c = 0; c < 8; c++) {
       const idx = r * 8 + c;
-      const delay = Math.round((r + (7 - c)) * 45);
+      const delay = (r + (7 - c)) * 26;
       const rot = ((idx * 17) % 11 - 5) * 3;
       // 1:1 square image mapped across 8x10 square tiles (10 tiles wide x 10 tiles high)
       // Horizontally centered across the 10-tile image width (1 tile cropped on left, 1 on right)
@@ -283,7 +289,7 @@ export default function Contact() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-ghost btn-sm"
-                  title="Download Satyam Kumar's Résumé (PDF)"
+                  title="Download Satyam Kumar's Resume (PDF)"
                 >
                   <svg
                     width="14"
@@ -298,7 +304,7 @@ export default function Contact() {
                   >
                     <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
                   </svg>
-                  <span>Résumé</span>
+                  <span>Resume</span>
                   <span className="text-[11px] font-mono text-[#6f6b64]">PDF</span>
                 </a>
               </li>

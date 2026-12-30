@@ -1,17 +1,18 @@
 // Offsets and lengths in seconds in the single, mono interface.wav recording.
 const cues = {
-  swing:   { start: 0,    length: .32, gain: .18, rate: 1,    cooldown: 470 },
+  swing:   { start: 0,    length: .32, gain: .12, rate: 1,    cooldown: 600 },
   flip:    { start: .32,  length: .28, gain: .16, rate: 1,    cooldown: 220 },
-  select:  { start: .60,  length: .20, gain: .25, rate: 1.14, cooldown: 95 },
-  filter:  { start: .60,  length: .20, gain: .22, rate: .88,  cooldown: 120 },
+  select:  { start: .60,  length: .20, gain: .18, rate: 1.14, cooldown: 110 },
+  filter:  { start: .60,  length: .20, gain: .15, rate: .88,  cooldown: 135 },
   panel:   { start: .32,  length: .28, gain: .09, rate: 1.28, cooldown: 260 },
-  confirm: { start: .60,  length: .20, gain: .28, rate: 1.48, cooldown: 120 },
+  confirm: { start: .60,  length: .20, gain: .21, rate: 1.48, cooldown: 160 },
+  hello:   { start: .32,  length: .28, gain: .14, rate: 1.55, cooldown: 500 },
 };
 
 type Cue = keyof typeof cues;
 const preference = "portfolio-sound";
 const lastPlayed = new Map<Cue, number>();
-let enabled = true;
+let enabled = false;
 let context: AudioContext | undefined;
 let recording: Promise<AudioBuffer | null> | undefined;
 
@@ -47,9 +48,10 @@ export function soundEnabled() {
 }
 
 export function subscribeToSound(update: () => void) {
-  function readPreference() {
+  function readPreference(event?: StorageEvent) {
+    if (event?.key && event.key !== preference) return;
     try {
-      enabled = localStorage.getItem(preference) !== "off";
+      enabled = localStorage.getItem(preference) === "on";
     } catch {
       // Keep the in-memory preference when storage is disabled.
     }
@@ -104,7 +106,14 @@ export async function playSound(name: Cue, strength = 1) {
   const volume = audio.createGain();
   source.buffer = buffer;
   source.playbackRate.value = cue.rate;
-  volume.gain.value = cue.gain * strength;
+  // Smooth the boundaries of each slice, accounting for its playback speed.
+  const start = audio.currentTime;
+  const end = start + cue.length / cue.rate;
+  const level = cue.gain * strength;
+  volume.gain.setValueAtTime(0, start);
+  volume.gain.linearRampToValueAtTime(level, start + .003);
+  volume.gain.setValueAtTime(level, end - .018);
+  volume.gain.linearRampToValueAtTime(0, end);
   source.connect(volume).connect(audio.destination);
-  source.start(0, cue.start, cue.length);
+  source.start(start, cue.start, cue.length);
 }

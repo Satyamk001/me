@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import HeroPortrait from "./HeroPortrait";
 import { PERSONAL_INFO } from "../data/portfolioData";
 
 export default function Hero() {
@@ -17,18 +17,7 @@ export default function Hero() {
 
         {/* Center: Pixel portrait on a printed plinth */}
         <div className="hr-media">
-          <div className="hr-sprite-wrap">
-            <Image
-              src="/hero/satyam-pixel.webp"
-              alt="Pixel-art portrait of Satyam Kumar standing with his hands in his pockets"
-              width={932}
-              height={2918}
-              sizes="(max-width: 1023px) 160px, 300px"
-              preload
-              className="hr-sprite"
-            />
-            <span className="hr-scan" aria-hidden="true" />
-          </div>
+          <HeroPortrait />
 
           <p className="hr-plinth">
             <span className="hr-plinth-rule" aria-hidden="true" />
@@ -66,9 +55,9 @@ export default function Hero() {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-ghost"
-              title="Download Satyam Kumar's Résumé (PDF)"
+              title="Download Satyam Kumar's Resume (PDF)"
             >
-              <span>Résumé</span>
+              <span>Resume</span>
               <svg
                 width="16"
                 height="16"
