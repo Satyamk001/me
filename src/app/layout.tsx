@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { PERSONAL_INFO } from "../data/portfolioData";
 import "./globals.css";
 
 const sansFont = Geist({
@@ -23,9 +24,8 @@ const monoFont = Geist_Mono({
 });
 
 const SITE_URL = "https://satyamkumar.dev";
-const TITLE = "Satyam Kumar — Software Engineer & AI Engineer";
-const DESCRIPTION =
-  "Software Engineer (Backend / Full-Stack) at MapmyIndia specializing in Agentic AI, LangGraph multi-agent architectures, RAG pipelines, and high-performance event-driven systems.";
+const TITLE = "Satyam Kumar — Software Engineer | Backend & AI";
+const DESCRIPTION = PERSONAL_INFO.shortBio;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -55,8 +55,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     siteName: "Satyam Kumar",
     title: TITLE,
-    description:
-      "Software Engineer at MapmyIndia building event-driven systems and Agentic AI workflows with LangGraph, RAG, Node.js, and TypeScript.",
+    description: DESCRIPTION,
     images: [
       {
         url: "/og.png",
@@ -69,8 +68,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: TITLE,
-    description:
-      "Software Engineer at MapmyIndia building event-driven systems and Agentic AI workflows with LangGraph, RAG, Node.js, and TypeScript.",
+    description: DESCRIPTION,
     images: ["/og.png"],
   },
 };

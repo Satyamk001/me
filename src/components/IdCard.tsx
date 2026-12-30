@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { PERSONAL_INFO as person } from "../data/portfolioData";
 import { attachLanyard, cordPath, restingPivotY, strapLength } from "./lanyard";
 import { playSound } from "../lib/interfaceSounds";
+import ExperienceDuration from "./ExperienceDuration";
 import "./IdCard.css";
 
 const highlights = [
-  `Building distributed real-time pipelines at ${person.currentCompany}`,
-  `B.Tech in ECE, MSIT Delhi (2021–2025, CGPA ${person.cgpa})`,
-  "Created DevAgent, a multi-agent assistant built with LangGraph",
-  "Shipped an enterprise RAG chatbot with Groq, Llama 3.3 and hybrid search",
+  `B.Tech in ECE, specializing in ${person.specialization} at MSIT Delhi (CGPA ${person.cgpa})`,
+  "Built Byline for newsletter research",
+  "DevAgent writes, tests and revises code",
   `Solved ${person.dsaCount} problems on LeetCode and GeeksforGeeks`,
 ];
 
@@ -96,6 +96,7 @@ export default function IdCard() {
               <p>{person.name}<small>{person.location}</small></p>
             </div>
             <ol>
+              <li>Experience · <ExperienceDuration /></li>
               {highlights.map((item) => <li key={item}>{item}</li>)}
             </ol>
             <p>{person.email}</p>

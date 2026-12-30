@@ -193,28 +193,26 @@ html:has(.pd[open]) {
   margin: 12px 0 -12px;
 }
 
-.pd-question {
-  display: block;
-  color: var(--mute);
-  font-size: 14px;
+.pd-rank {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font: 13px var(--nf-mono), monospace;
 }
 
-.pd-question select {
-  display: block;
-  color: var(--ink);
-  background: var(--paper);
-  border-radius: 10px;
-  padding: 10px;
-  margin: 6px 0 20px;
-  width: 100%;
-  min-height: 46px;
-  font-size: 16px;
-  font-weight: 540;
+.pd-rank:first-child {
+  color: var(--accent);
 }
 
-.pd-response {
-  margin-top: 18px;
-  font-size: 19px;
+.pd-copy + .pd-scenarios {
+  margin-block: 16px 20px;
+}
+
+.pd-answer .pd-response {
+  margin-top: 8px;
+  font-size: 17px;
   line-height: 1.4;
   font-weight: 560;
   letter-spacing: -.02em;
@@ -456,10 +454,6 @@ html:has(.pd[open]) {
 
   .pd-actions .btn {
     padding-inline: 14px;
-  }
-
-  .pd-question select {
-    padding-inline: 6px;
   }
 
   .pd-actions:last-child {

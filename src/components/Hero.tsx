@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import HeroPortrait from "./HeroPortrait";
+import ExperienceDuration from "./ExperienceDuration";
 import { PERSONAL_INFO } from "../data/portfolioData";
 
 export default function Hero() {
@@ -12,7 +13,7 @@ export default function Hero() {
 
       <div className="wrap hr-stage">
         <h1 id="hero-title" className="hr-title hr-fade" style={{ "--i": 0 } as CSSProperties}>
-          I build real-time <span className="hr-line">backends &amp; <span className="it">AI agents.</span></span>
+          I build real-time <span className="hr-line">systems &amp; <span className="it">AI agents.</span></span>
         </h1>
 
         {/* Center: Pixel portrait on a printed plinth */}
@@ -27,13 +28,14 @@ export default function Hero() {
 
         <div className="hr-right">
           <p className="hr-intro hr-fade" style={{ "--i": 1 } as CSSProperties}>
-            I’m a software engineer at <strong>{PERSONAL_INFO.currentCompany}</strong>, working on
-            event-driven systems with Node.js and TypeScript.
+            I’m a software engineer<ExperienceDuration inline />.
+            At <strong>{PERSONAL_INFO.currentCompany}</strong>, I helped pages load{" "}
+            <strong>{PERSONAL_INFO.pageSpeed.num}{PERSONAL_INFO.pageSpeed.suffix} faster</strong>.
           </p>
 
           <div className="hr-cta hr-fade" style={{ "--i": 2 } as CSSProperties}>
             <a href="#work" className="btn btn-primary">
-              <span>Explore work</span>
+              <span>View projects</span>
               <svg
                 width="16"
                 height="16"

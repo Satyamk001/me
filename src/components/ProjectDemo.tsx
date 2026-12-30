@@ -84,57 +84,66 @@ function CodingDemo({ flow }: DemoProps) {
   );
 }
 
-const questions = [
-  {
-    question: "Can I work from home?",
-    passage: "Eligible staff may work remotely up to two days per week with their manager’s approval.",
-    source: "Employee handbook · p. 8",
-    match: "Vector search",
-    reason: "“Work from home” matches the meaning of “work remotely” in the handbook.",
-    answer: "Yes, with manager approval, for up to two days a week.",
-  },
-  {
-    question: "When are expenses due?",
-    passage: "Submit all travel expenses within 14 calendar days of returning from a trip.",
-    source: "Travel policy · p. 3",
-    match: "Keywords",
-    reason: "The exact term “expenses” brings the travel policy into the results.",
-    answer: "Submit travel expenses within 14 days of your return.",
-  },
-  {
-    question: "Who can replace a lost badge?",
-    passage: "For missing access cards, contact Facilities on extension 204. The old card will be deactivated.",
-    source: "Office guide · p. 5",
-    match: "Vector search",
-    reason: "The phrase “lost badge” retrieves the passage about missing access cards.",
-    answer: "Call Facilities at extension 204 to replace your badge.",
-  },
+const methods = ["Keyword", "Vector", "Graph"];
+
+// Sample rankings in the same order as the controls. A missing rank contributes zero.
+const passages = [
+  { source: "Search fundamentals", ranks: [1, 3, 0],
+    text: "Research agents search a collection of articles and compare the passages they find." },
+  { source: "Controlling research costs", ranks: [2, 2, 1],
+    text: "Stop when a search finds no new passages. Also set a spending limit and a maximum number of rounds." },
+  { source: "Evaluating coverage", ranks: [3, 1, 2],
+    text: "Once the evidence covers every part of the question, the agent can finish its report." },
 ];
 
-function DocumentsDemo({ flow }: DemoProps) {
-  const [selected, setSelected] = useState(0);
-  const item = questions[selected];
+function ResearchDemo({ flow }: DemoProps) {
+  const [enabled, setEnabled] = useState(methods);
+  const ranked = passages.map(passage => ({
+    ...passage,
+    score: passage.ranks.reduce((sum, rank, i) =>
+      rank && enabled.includes(methods[i]) ? sum + 1 / (60 + rank) : sum, 0),
+  })).filter(p => p.score > 0).sort((a, b) => b.score - a.score);
+  const best = ranked[0];
+  const active = [
+    ...(enabled.includes("Keyword") || enabled.includes("Vector") ? ["Text + vectors"] : []),
+    ...(enabled.includes("Graph") ? ["Claims"] : []),
+    "Cited answer",
+  ];
+
   return (
-    <Example flow={flow} active={[item.match, "Cited answer"]} trace={selected}>
-      <h3>Ask the handbook</h3>
-      <label className="pd-question">
-        Choose a sample question
-        <select value={selected} onChange={(event) => {
-          playSound("select");
-          setSelected(Number(event.target.value));
-        }}>
-          {questions.map(({ question }, index) => <option key={question} value={index}>{question}</option>)}
-        </select>
-      </label>
-      <div key={selected} className="pd-answer" aria-live="polite">
-        <p className="pd-step">{item.match}</p>
-        <p className="pd-copy">{item.reason}</p>
-        <p className="pd-response">{item.answer}</p>
-        <details>
-          <summary>Source · {item.source}</summary>
-          <blockquote>“{item.passage}”</blockquote>
-        </details>
+    <Example flow={flow} active={active}>
+      <h3>When should a research agent stop searching?</h3>
+      <p className="pd-copy">Switch search methods on or off to see which passage earns the citation.</p>
+      <div className="pd-scenarios" role="group" aria-label="Search methods">
+        {methods.map(method => {
+          const selected = enabled.includes(method);
+          return (
+            <button type="button" key={method} aria-pressed={selected}
+              disabled={selected && enabled.length === 1}
+              onClick={() => {
+                playSound("filter");
+                setEnabled(selected ? enabled.filter(m => m !== method) : [...enabled, method]);
+              }}>
+              {method}
+            </button>
+          );
+        })}
       </div>
+      <div className="pd-answer" aria-live="polite" aria-atomic="true">
+        <p className="pd-step">Top source · {best.source}</p>
+        <blockquote className="pd-response">“{best.text}”</blockquote>
+      </div>
+      <details className="pd-answer">
+        <summary>How the passages ranked</summary>
+        <ol>
+          {ranked.map(p => (
+            <li className="pd-rank" key={p.source}>
+              <span>{p.source}</span><span>{p.score.toFixed(4)}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="pd-copy">Each search adds 1 / (60 + rank) to a passage’s score. The highest total wins.</p>
+      </details>
     </Example>
   );
 }
@@ -245,7 +254,7 @@ function MonitoringDemo({ flow }: DemoProps) {
 
 const demos = {
   devagent: CodingDemo,
-  "company-docs-assistant": DocumentsDemo,
+  "byline": ResearchDemo,
   "kuku-fun": ChatDemo,
   "api-monitoring": MonitoringDemo,
 };

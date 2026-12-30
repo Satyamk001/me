@@ -1,12 +1,14 @@
 import { PERSONAL_INFO } from "../data/portfolioData";
 import IdCard from "./IdCard";
+import ExperienceDuration from "./ExperienceDuration";
 
 const facts = [
   ["Based in", PERSONAL_INFO.location],
   ["Current role", `Associate Software Developer at ${PERSONAL_INFO.currentCompany}`],
-  ["Education", "B.Tech in ECE, MSIT Delhi · 2025"],
+  ["Experience", <ExperienceDuration key="experience" />],
+  ["Education", `B.Tech in ECE · ${PERSONAL_INFO.specialization} specialization · MSIT Delhi, 2025`],
   ["Algorithms", `${PERSONAL_INFO.dsaCount} problems solved on LeetCode and GeeksforGeeks`],
-];
+] as const;
 
 export default function About() {
   return (
@@ -17,7 +19,16 @@ export default function About() {
           <h2 className="h2" id="about-title">
             Hi, I’m <span className="it">Satyam.</span>
           </h2>
-          <p className="lede mt-5">{PERSONAL_INFO.fullBio}</p>
+          <p className="lede mt-5">
+            I build backend services at {PERSONAL_INFO.currentCompany}.
+            I work with Node.js, TypeScript and Redis.
+          </p>
+          <p className="lede mt-4">
+            My latest project is{" "}
+            <a className="font-semibold underline decoration-accent underline-offset-4 hover:text-accent"
+              href="#project-byline" data-native-scroll="">Byline</a>.
+            It searches newsletters and cites the passages behind each answer.
+          </p>
 
           <h3 className="mt-9 mb-3 text-lg font-semibold tracking-tight">Quick facts</h3>
           <dl className="divide-y divide-line border-y border-line text-sm">

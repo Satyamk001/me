@@ -16,7 +16,7 @@ interface FlowNode {
 type FlowRow = [FlowNode] | [FlowNode, FlowNode];
 
 export interface Project {
-  id: "devagent" | "company-docs-assistant" | "kuku-fun" | "api-monitoring";
+  id: "byline" | "devagent" | "kuku-fun" | "api-monitoring";
   num: string;
   title: string;
   kicker: string;
@@ -53,22 +53,29 @@ export interface Achievement {
   href: string;
 }
 
+// Full-time experience starts with the first role after the internship.
+export const careerStart = Date.parse("2025-07-01T00:00:00Z");
+export const careerStartLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short", year: "numeric", timeZone: "UTC",
+}).format(careerStart);
+const specialization = "AI/ML";
+const pageSpeed = { num: "40", suffix: "%", label: "faster page loads" };
+
 export const PERSONAL_INFO = {
   name: "Satyam Kumar",
-  title: "Software Engineer & AI Engineer",
+  title: "Software Engineer",
   avatar: "/my_image.jpeg",
   location: "Delhi, India",
   headline: "Software Engineer · MapmyIndia",
-  shortBio:
-    "Software Engineer with ~1 year of experience building event-driven, real-time systems in Node.js and TypeScript, now focused on Agentic AI and GenAI engineering. Built RAG pipelines with hybrid search and contextual compression, and multi-agent systems using LangGraph.",
-  fullBio:
-    "At MapmyIndia, I work on real-time data pipelines. For DevAgent, I built a feedback loop that sends failed tests back to the coding agent so it can revise its patch.",
+  pageSpeed,
+  shortBio: "Software engineer at MapmyIndia building backend services and AI agents. Explore Byline, a research agent that answers questions with newsletter citations.",
   email: "satyamkmr37@gmail.com",
   phone: "+91 9582906377",
   github: "https://github.com/satyamk001",
   linkedin: "https://linkedin.com/in/satyamk001",
   currentCompany: "MapmyIndia",
-  educationDegree: "B.Tech in Electronics & Communication Engineering",
+  specialization,
+  educationDegree: `B.Tech in Electronics & Communication Engineering with a specialization in ${specialization}`,
   educationSchool: "Maharaja Surajmal Institute of Technology, Delhi",
   cgpa: "7.9",
   dsaCount: "600+",
@@ -96,11 +103,11 @@ export const SKILLS_LIST: SkillElement[] = [
   },
   {
     num: "02",
-    sym: "Lc",
-    name: "LangChain",
+    sym: "Mc",
+    name: "MCP",
     family: "Agentic AI & GenAI",
-    note: "I used document loaders to read PDFs and split them into searchable passages.",
-    usedIn: ["Company Docs Assistant"],
+    note: "I used an MCP server to expose newsletter search, source lookup and research tools to AI clients.",
+    usedIn: ["Byline"],
     isRecent: true,
   },
   {
@@ -108,8 +115,8 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Rg",
     name: "RAG Pipelines",
     family: "Agentic AI & GenAI",
-    note: "I combined keyword and vector search, then filtered out irrelevant passages before prompting the model.",
-    usedIn: ["Company Docs Assistant"],
+    note: "I combined keyword, vector and graph results with reciprocal rank fusion to find passages for cited answers.",
+    usedIn: ["Byline"],
     isRecent: true,
   },
   {
@@ -132,19 +139,19 @@ export const SKILLS_LIST: SkillElement[] = [
   },
   {
     num: "06",
-    sym: "Pc",
-    name: "Pinecone",
+    sym: "Pv",
+    name: "pgvector",
     family: "Agentic AI & GenAI",
-    note: "I indexed document embeddings and retrieved the passages closest to each question.",
-    usedIn: ["Company Docs Assistant"],
+    note: "I stored passage embeddings in PostgreSQL to find newsletter articles even when the query uses different words.",
+    usedIn: ["Byline"],
   },
   {
     num: "07",
-    sym: "Cr",
-    name: "ChromaDB",
+    sym: "Me",
+    name: "Memgraph",
     family: "Agentic AI & GenAI",
-    note: "I stored embeddings and searched for nearby vectors to retrieve relevant context.",
-    usedIn: ["DevAgent", "Company Docs Assistant"],
+    note: "I used a knowledge graph to connect authors and topics to claims supported by quotes from the source article.",
+    usedIn: ["Byline"],
   },
   {
     num: "08",
@@ -160,8 +167,8 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Ev",
     name: "LLM Evals",
     family: "Agentic AI & GenAI",
-    note: "I compared model answers with expected results using automated test sets.",
-    usedIn: ["DevAgent", "Company Docs Assistant"],
+    note: "I compared retrieval strategies and checked whether answers cited supporting passages.",
+    usedIn: ["Byline", "DevAgent"],
   },
 
   // Languages
@@ -187,8 +194,8 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Py",
     name: "Python",
     family: "Languages",
-    note: "I built an async coding assistant with LangGraph and FastAPI and tested its changes with pytest.",
-    usedIn: ["DevAgent"],
+    note: "I use Python for research workflows, retrieval pipelines and coding agents.",
+    usedIn: ["Byline", "DevAgent"],
     isRecent: true,
   },
   {
@@ -239,8 +246,8 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Fa",
     name: "FastAPI",
     family: "Backend Systems",
-    note: "I exposed the coding assistant through asynchronous Python endpoints.",
-    usedIn: ["DevAgent"],
+    note: "I used FastAPI to expose asynchronous endpoints for research runs and coding tasks.",
+    usedIn: ["Byline", "DevAgent"],
   },
   {
     num: "19",
@@ -326,8 +333,8 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Pg",
     name: "PostgreSQL",
     family: "Databases & Cloud",
-    note: "I stored user profiles in relational tables and cached frequent lookups in Redis.",
-    usedIn: ["KuKu Fun"],
+    note: "I used PostgreSQL for full-text and vector search in Byline and for user profiles in KuKu Fun.",
+    usedIn: ["Byline", "KuKu Fun"],
   },
   {
     num: "29",
@@ -351,7 +358,7 @@ export const SKILLS_LIST: SkillElement[] = [
     name: "Docker",
     family: "Databases & Cloud",
     note: "I used Compose to run the monitoring services together on a shared container network.",
-    usedIn: ["API Monitoring & Analytics", "DevAgent"],
+    usedIn: ["Byline", "API Monitoring & Analytics", "DevAgent"],
   },
   {
     num: "32",
@@ -365,8 +372,32 @@ export const SKILLS_LIST: SkillElement[] = [
 
 export const PROJECTS_LIST: Project[] = [
   {
-    id: "devagent",
+    id: "byline",
     num: "01",
+    title: "Byline",
+    kicker: "Featured · Newsletter research",
+    desc: "Ask a question across three technical newsletters and trace the answer to the passages behind it, even after an article changes.",
+    features: [
+      "Ranks passages using keywords, vectors and a knowledge graph",
+      "Checks quoted claims against the original article",
+      "Stops when a search finds no new evidence",
+    ],
+    techStack: ["Python", "FastAPI", "Inngest", "pgvector", "Memgraph", "MCP"],
+    flow: [
+      [{ label: "RSS ingestion", icon: "Inngest" }],
+      [{ label: "Text + vectors", icon: "pgvector" }, { label: "Claims", icon: "Memgraph" }],
+      [{ label: "Cited answer", icon: "RAG pipelines" }],
+    ],
+    study: {
+      problem: "I can remember an idea from a newsletter without remembering its author or the words they used. A keyword search can miss it, and an article edit can change the passage I wanted to cite.",
+      decision: "I used Inngest to import RSS feeds, PostgreSQL and pgvector to find passages by wording and meaning, and Memgraph to trace claims to authors. I combined the three rankings with reciprocal rank fusion.",
+      challenge: "Repeated searches can burn through a budget without finding new evidence. I capped each run by cost and number of rounds, and made the agent stop when a search adds no new passages.",
+      outcome: "Each answer keeps a snapshot of its sources. Readers can inspect the evidence behind an earlier answer, and AI tools can query the same archive through MCP.",
+    },
+  },
+  {
+    id: "devagent",
+    num: "02",
     title: "DevAgent",
     kicker: "Multi-agent coding assistant",
     desc: "DevAgent breaks a coding task into steps, edits files and runs tests. If a test fails, the supervisor sends the result back to the coder.",
@@ -394,38 +425,6 @@ export const PROJECTS_LIST: Project[] = [
       decision: "I split planning, coding and review into separate LangGraph nodes. A supervisor routes the task and uses the test result to decide whether to send it back to the coder.",
       challenge: "Parallel file edits make a run harder to follow. Checkpoints let a person inspect the state before resuming, and LangSmith traces show where the run spends time and tokens.",
       outcome: "A failed test now leads to another edit and review. A person can pause and resume the run without starting the task over.",
-    },
-  },
-  {
-    id: "company-docs-assistant",
-    num: "02",
-    title: "Company Docs Assistant",
-    kicker: "Document search",
-    desc: "Ask a question about internal PDFs and get an answer with citations. The assistant combines keyword and vector search to find relevant passages.",
-    features: [
-      "Recursive PDF chunking and Gemini embeddings",
-      "Multiple queries to find alternate wording",
-      "Contextual compression before Llama generates a reply",
-    ],
-    techStack: [
-      "Node.js",
-      "LangChain",
-      "Pinecone",
-      "Gemini Embeddings",
-      "Groq",
-      "Llama 3.3 70B",
-    ],
-    flow: [
-      [{ label: "PDF ingestion", icon: "LangChain" }],
-      [{ label: "Vector search", icon: "Pinecone" }, { label: "Keywords", icon: "RAG pipelines" }],
-      [{ label: "Cited answer", icon: "Llama" }],
-    ],
-    source: { label: "PDF ingestion code", url: "https://github.com/Satyamk001/ai-chat-bot/blob/main/prepare.js" },
-    study: {
-      problem: "People searching company PDFs often describe a policy in different words from the document. They also need to check the original passage.",
-      decision: "I split PDFs into passages and used Gemini embeddings with Pinecone. Combining semantic search with keyword matches keeps both paraphrases and exact terms in play.",
-      challenge: "Alternate queries can bring back more text than the answer needs. Contextual compression narrows the passages before Llama generates a response through Groq.",
-      outcome: "The assistant returns an answer with citations so the reader can check the exact passage in the source PDF.",
     },
   },
   {
@@ -493,13 +492,12 @@ export const PROJECTS_LIST: Project[] = [
   },
 ];
 
-const pageSpeed = { num: "40", suffix: "%", label: "faster page loads" };
 const responseTime = { num: "30", suffix: "%", label: "lower API latency" };
 
 export const EXPERIENCE_LIST: ExperienceItem[] = [
   {
     id: "exp-mapmyindia",
-    period: "Jul 2025 — Present",
+    period: `${careerStartLabel} — Present`,
     company: PERSONAL_INFO.currentCompany,
     logo: "/organizations/mapmyindia.jpg",
     role: "Associate Software Developer",
@@ -548,6 +546,6 @@ export const ACHIEVEMENTS_LIST: Achievement[] = [
   { ...responseTime, source: "Comely Enterprises", href: "#exp-comely" },
   { label: "message durability at peak traffic", num: "99.9", suffix: "%", source: "API Monitoring", href: "#project-api-monitoring" },
   { label: "problems solved", num: PERSONAL_INFO.dsaCount.replace("+", ""), suffix: "+", source: "LeetCode & GeeksforGeeks", href: "#exp-msit" },
-  { label: "agents coordinated by LangGraph", num: "4", suffix: "", source: "DevAgent", href: "#project-devagent" },
+  { label: "search methods combined in one ranking", num: "3", suffix: "", source: "Byline", href: "#project-byline" },
   { label: "message limit per user", num: "30", suffix: "/10s", source: "KuKu Fun", href: "#project-kuku-fun" },
 ];
