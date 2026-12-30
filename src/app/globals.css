@@ -50,6 +50,38 @@
     color: var(--ink);
   }
 
+  /* Keep a wide drag target around the slim vertical thumb. */
+  @media (forced-colors: none) {
+    html::-webkit-scrollbar {
+      width: 14px;
+    }
+
+    html::-webkit-scrollbar-track:vertical {
+      background: linear-gradient(var(--soft), var(--soft)) center / 2px 100% no-repeat var(--paper);
+    }
+
+    html::-webkit-scrollbar-thumb:vertical {
+      min-height: 44px;
+      border: 4px solid transparent;
+      border-radius: 99px;
+      background: var(--accent) padding-box;
+    }
+
+    html::-webkit-scrollbar-thumb:vertical:hover {
+      border-width: 3px;
+    }
+
+    html::-webkit-scrollbar-thumb:vertical:active {
+      background-color: var(--ink);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      html {
+        scrollbar-color: var(--accent) var(--paper);
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
