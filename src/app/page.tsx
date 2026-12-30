@@ -8,6 +8,7 @@ import Timeline from "../components/Timeline";
 import Achievements from "../components/Achievements";
 import Contact from "../components/Contact";
 import SmoothScroll from "../components/SmoothScroll";
+import { achievements } from "../data/achievements";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -24,7 +25,7 @@ export default function Home() {
         <About />
         <Timeline />
         <SkillsTable />
-        <Achievements />
+        <Achievements metrics={achievements} />
         <Contact />
       </main>
     </>

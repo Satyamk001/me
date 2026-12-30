@@ -42,6 +42,7 @@ export interface ExperienceItem {
   role: string;
   kind: "Current role" | "Internship" | "Education";
   result: Pick<Achievement, "num" | "suffix" | "label">;
+  decision?: string;
   bullets: string[];
   techStack: string[];
 }
@@ -61,6 +62,7 @@ export const careerStartLabel = new Intl.DateTimeFormat("en-US", {
 }).format(careerStart);
 const specialization = "AI/ML";
 const pageSpeed = { num: "40", suffix: "%", label: "faster page loads" };
+export const BYLINE_URL = "/projects/byline";
 
 export const PERSONAL_INFO = {
   name: "Satyam Kumar",
@@ -222,8 +224,8 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "No",
     name: "Node.js",
     family: "Backend Systems",
-    note: "I used the event loop and background workers to handle concurrent requests and chat messages.",
-    usedIn: ["MapmyIndia", "KuKu Fun", "API Monitoring & Analytics"],
+    note: "I built APIs in Node.js and queued background tasks so requests could finish without waiting for those jobs.",
+    usedIn: ["MapmyIndia", "Comely Enterprises", "KuKu Fun", "API Monitoring & Analytics"],
     isRecent: true,
   },
   {
@@ -325,7 +327,7 @@ export const SKILLS_LIST: SkillElement[] = [
     sym: "Rd",
     name: "Redis",
     family: "Databases & Cloud",
-    note: "I cached profiles and limited each user to 30 direct messages in a 10-second window.",
+    note: "I cached repeated reads at MapmyIndia. In KuKu Fun, I used a sliding window to limit each sender to 30 messages in 10 seconds.",
     usedIn: ["MapmyIndia", "KuKu Fun", "Comely Enterprises"],
     isRecent: true,
   },
@@ -376,7 +378,7 @@ export const PROJECTS_LIST: Project[] = [
     id: "byline",
     num: "01",
     title: "Byline",
-    caseStudyUrl: "/projects/byline",
+    caseStudyUrl: BYLINE_URL,
     kicker: "Featured · Newsletter research",
     desc: "Ask a question across three technical newsletters and trace the answer to the passages behind it, even after an article changes.",
     features: [
@@ -494,7 +496,8 @@ export const PROJECTS_LIST: Project[] = [
   },
 ];
 
-const responseTime = { num: "30", suffix: "%", label: "lower API latency" };
+export const responseTime = { num: "30", suffix: "%", label: "lower API latency" };
+export const developmentEfficiency = { num: "25", suffix: "%", label: "higher development efficiency" };
 
 export const EXPERIENCE_LIST: ExperienceItem[] = [
   {
@@ -505,10 +508,10 @@ export const EXPERIENCE_LIST: ExperienceItem[] = [
     role: "Associate Software Developer",
     kind: "Current role",
     result: pageSpeed,
+    decision: "I cached frequently requested data in Redis and queued background jobs to reduce database load.",
     bullets: [
-      "Optimized frontend and backend pipelines to load pages faster and reduce server errors.",
-      "Used Redis to cache frequently requested data and queue background tasks, reducing the load on relational databases.",
-      "Added input validation and error handling to make services more resilient.",
+      "I worked on both frontend page loading and backend request handling.",
+      "I added input validation and error handling to reduce server errors.",
     ],
     techStack: ["Node.js", "Redis", "PostgreSQL", "TypeScript", "Apache Kafka"],
   },
@@ -520,10 +523,10 @@ export const EXPERIENCE_LIST: ExperienceItem[] = [
     role: "Full Stack Developer Intern",
     kind: "Internship",
     result: responseTime,
+    decision: "I cached API responses in Redis and added MySQL indexes to speed up lookups.",
     bullets: [
-      "Reduced response times for Node.js and Express APIs with Redis caching and database indexing.",
-      "Built web and mobile apps with Angular, AngularJS and React Native.",
-      "Improved team delivery efficiency by 25% by making components reusable across features.",
+      "I built Node.js and Express APIs for web and mobile apps using Angular, AngularJS and React Native.",
+      `Reusing components across features improved development efficiency by ${developmentEfficiency.num}${developmentEfficiency.suffix}.`,
     ],
     techStack: ["Angular", "React Native", "Express.js", "Redis", "MySQL", "Node.js"],
   },
@@ -541,13 +544,4 @@ export const EXPERIENCE_LIST: ExperienceItem[] = [
     ],
     techStack: ["C++", "Python", "SQL"],
   },
-];
-
-export const ACHIEVEMENTS_LIST: Achievement[] = [
-  { ...pageSpeed, source: PERSONAL_INFO.currentCompany, href: "#exp-mapmyindia" },
-  { ...responseTime, source: "Comely Enterprises", href: "#exp-comely" },
-  { label: "message durability at peak traffic", num: "99.9", suffix: "%", source: "API Monitoring", href: "#project-api-monitoring" },
-  { label: "problems solved", num: PERSONAL_INFO.dsaCount.replace("+", ""), suffix: "+", source: "LeetCode & GeeksforGeeks", href: "#exp-msit" },
-  { label: "search methods combined in one ranking", num: "3", suffix: "", source: "Byline", href: "#project-byline" },
-  { label: "message limit per user", num: "30", suffix: "/10s", source: "KuKu Fun", href: "#project-kuku-fun" },
 ];

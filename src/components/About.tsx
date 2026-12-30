@@ -1,4 +1,4 @@
-import { PERSONAL_INFO } from "../data/portfolioData";
+import { BYLINE_URL, PERSONAL_INFO } from "../data/portfolioData";
 import Link from "next/link";
 import IdCard from "./IdCard";
 import ExperienceDuration from "./ExperienceDuration";
@@ -27,7 +27,7 @@ export default function About() {
           <p className="lede mt-4">
             My latest project is{" "}
             <Link className="font-semibold underline decoration-accent underline-offset-4 hover:text-accent"
-              href="/projects/byline" prefetch={false}>Byline</Link>.
+              href={BYLINE_URL} prefetch={false}>Byline</Link>.
             It searches newsletters and cites the passages behind each answer.
           </p>
 

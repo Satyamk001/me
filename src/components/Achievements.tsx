@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ACHIEVEMENTS_LIST } from "../data/portfolioData";
+import type { Achievement } from "../data/portfolioData";
 
 function Counter({ value }: { value: string }) {
   const number = useRef<HTMLSpanElement>(null);
@@ -42,7 +42,7 @@ function Counter({ value }: { value: string }) {
   );
 }
 
-export default function Achievements() {
+export default function Achievements({ metrics }: { metrics: Achievement[] }) {
   return (
     <section id="achievements" className="sec" aria-labelledby="ac-title">
       <div className="wrap">
@@ -51,13 +51,13 @@ export default function Achievements() {
           By the <span className="it">numbers.</span>
         </h2>
         <ul className="ac-grid">
-          {ACHIEVEMENTS_LIST.map((metric) => (
-            <li key={metric.href}>
+          {metrics.map((metric) => (
+            <li key={metric.label}>
               <a
                 href={metric.href}
                 data-native-scroll=""
                 onClick={(event) => {
-                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  if (!metric.href.startsWith("#") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                   // Reveal the supporting work before the browser scrolls to it.
                   const entry = document.getElementById(metric.href.slice(1));
                   const details = entry?.querySelector("details");

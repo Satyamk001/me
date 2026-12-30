@@ -38,28 +38,31 @@ export default function Timeline() {
               <p className="xp-result">
                 <strong>{item.result.num}{item.result.suffix}</strong> {item.result.label}
               </p>
-              <details className="xp-details">
-                <summary>
-                  {item.kind === "Education" ? "Study details" : "Role details"}
-                  <span className="sr-only"> at {item.company}</span>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                    <path d="M2 8h12M8 2v12" />
-                  </svg>
-                </summary>
-                <div>
-                  <ul>
-                    {item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-                  </ul>
-                  <div className="xp-tech">
-                    {item.techStack.map((tech) => (
-                      <span key={tech} className="chip">
-                        <span aria-hidden="true"><TechIcon name={tech} size={14} /></span>
-                        {tech}
-                      </span>
-                    ))}
+              <div className="xp-info">
+                {item.decision && <p className="xp-decision">{item.decision}</p>}
+                <details className="xp-details">
+                  <summary>
+                    {item.kind === "Education" ? "Study details" : "Role details"}
+                    <span className="sr-only"> at {item.company}</span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <path d="M2 8h12M8 2v12" />
+                    </svg>
+                  </summary>
+                  <div>
+                    <ul>
+                      {item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                    </ul>
+                    <div className="xp-tech">
+                      {item.techStack.map((tech) => (
+                        <span key={tech} className="chip">
+                          <span aria-hidden="true"><TechIcon name={tech} size={14} /></span>
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </details>
+                </details>
+              </div>
             </li>
           ))}
         </ol>

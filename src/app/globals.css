@@ -856,7 +856,7 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(174px, .8fr) minmax(0, 2.1fr) minmax(150px, .85fr);
-    grid-template-areas: "date identity result" ". details .";
+    grid-template-areas: "date identity result" ". details result";
     column-gap: clamp(20px, 4vw, 60px);
     align-items: start;
     padding: 32px 0 24px var(--indent);
@@ -971,9 +971,17 @@
     margin-bottom: 6px;
   }
 
-  .xp-details {
+  .xp-info {
     grid-area: details;
     margin-left: 82px;
+  }
+
+  .xp-decision {
+    margin: 12px 0 2px;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: pretty;
   }
 
   .xp-details summary {
@@ -1121,7 +1129,7 @@
       display: flex;
       gap: 10px;
       align-items: center;
-      margin: 14px 0 0 60px;
+      margin: 14px 0 0;
       text-align: left;
     }
 
@@ -1130,13 +1138,15 @@
       margin: 0;
     }
 
-    .xp-details {
+    .xp-info {
       margin-left: 0;
     }
 
-    .xp-details summary {
-      margin-left: 60px;
+    .xp-decision {
+      font-size: 14px;
+      margin-top: 14px;
     }
+
   }
 
   /* ---------- Achievements ---------- */
@@ -1263,14 +1273,21 @@
   .cn-availability {
     margin: clamp(26px, 3vw, 42px) 0 6px;
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 10px;
     color: var(--ink-2);
     font-size: 15px;
+    text-wrap: pretty;
+  }
+
+  .cn-availability span span {
+    white-space: nowrap;
+    color: var(--mute);
   }
 
   .cn-availability::before {
     content: "";
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
     background: var(--accent);
@@ -2000,7 +2017,8 @@
 
     .sk-filtered .sk-insp {
       position: static;
-      min-height: 360px;
+      /* Allow for four project links without moving adjacent tiles on hover. */
+      min-height: 28.5rem;
     }
 
     .sk-filtered .sk-identity {
@@ -2024,11 +2042,6 @@
     }
 
     .sk-insp, .sk-chips {
-      display: none;
-    }
-
-    /* Reserve the same grid height before the client reads the viewport. */
-    .sk-body[data-default] .sk-grid > li:not([data-recent="true"]) {
       display: none;
     }
 
@@ -2072,10 +2085,6 @@
       flex: none;
       min-height: 44px;
       color: var(--accent);
-    }
-
-    .sk-body[data-default] .sk-new {
-      visibility: hidden;
     }
 
     .sk-sheet .sk-note {

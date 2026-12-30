@@ -191,7 +191,9 @@ export default function Contact() {
               {renderHoppingText("together.", true)}
             </h2>
 
-            <p className="cn-availability">Open to work · {PERSONAL_INFO.location}</p>
+            <p className="cn-availability">
+              <span>Open to backend and applied AI engineering roles <span>· {PERSONAL_INFO.location}</span></span>
+            </p>
             <div className="cn-address">
               <a
                 ref={email}

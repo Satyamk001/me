@@ -11,8 +11,19 @@ import TechIcon, { getTechIconPath } from "./TechIcon";
 import { playSound } from "../lib/interfaceSounds";
 import { useNearViewport } from "../lib/useNearViewport";
 
+const CORE = "Core stack";
 const RECENT = "Recently used";
-const filters = [SKILL_FAMILIES[0], RECENT, ...SKILL_FAMILIES.slice(1)];
+const filters = [CORE, SKILL_FAMILIES[0], RECENT, ...SKILL_FAMILIES.slice(1)];
+// Keep the same element numbers when switching between the shortlist and all skills.
+const coreSkills = [
+  "Node.js", "TypeScript", "Redis", "PostgreSQL",
+  "Python", "FastAPI", "RAG Pipelines", "pgvector",
+  "Memgraph", "MCP", "LangGraph", "LLM Evals",
+].map(name => {
+  const skill = SKILLS_LIST.find(item => item.name === name);
+  if (!skill) throw new Error(`Unknown core skill: ${name}`);
+  return skill;
+});
 const compact = "(max-width: 900px)";
 const reduced = "(prefers-reduced-motion: reduce)";
 
@@ -23,12 +34,13 @@ function subscribeToLayout(update: () => void) {
 }
 
 function skillsFor(filter: string) {
+  if (filter === CORE) return coreSkills;
   if (filter === "All") return SKILLS_LIST;
   return SKILLS_LIST.filter((skill) => filter === RECENT ? skill.isRecent : skill.family === filter);
 }
 
 const destinations = new Map([
-  ...PROJECTS_LIST.map(({ title, id }) => [title, `#project-${id}`] as const),
+  ...PROJECTS_LIST.map(({ title, id, caseStudyUrl }) => [title, caseStudyUrl ?? `#project-${id}`] as const),
   ["MapmyIndia", "#exp-mapmyindia"],
   ["Comely Enterprises", "#exp-comely"],
   ["600+ DSA Solutions", "#exp-msit"],
@@ -72,6 +84,7 @@ function SkillDetails({ skill, close }: { skill: SkillElement; close?: () => voi
               <a href={destinations.get(name)} data-native-scroll="" onClick={(event) => {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                 close?.();
+                if (!event.currentTarget.hash) return;
                 const entry = document.getElementById(event.currentTarget.hash.slice(1));
                 const details = entry?.querySelector<HTMLDetailsElement>(".xp-details");
                 if (details) details.open = true;
@@ -145,9 +158,8 @@ function tiles(grid: HTMLUListElement) {
 
 export default function SkillsTable() {
   const small = useSyncExternalStore(subscribeToLayout, () => matchMedia(compact).matches, () => false);
-  const [choice, setChoice] = useState<string | null>(null);
-  const filter = choice ?? (small ? RECENT : "All");
-  const [active, setActive] = useState(SKILLS_LIST[0]);
+  const [filter, setFilter] = useState(CORE);
+  const [active, setActive] = useState(coreSkills[0]);
   const [pinned, setPinned] = useState(false);
   const grid = useRef<HTMLUListElement>(null);
   const showIcons = useNearViewport(grid);
@@ -197,7 +209,7 @@ export default function SkillsTable() {
     if (grid.current && !matchMedia(reduced).matches) {
       for (const tile of tiles(grid.current)) previous.current.set(tile.dataset.num!, tile.getBoundingClientRect());
     }
-    setChoice(next);
+    setFilter(next);
     setPinned(false);
     setActive(skillsFor(next)[0]);
   }
@@ -226,9 +238,6 @@ export default function SkillsTable() {
               The periodic table<br />of my <span className="it">stack.</span>
             </h2>
           </header>
-          {/* <p className="lede">
-            I use these tools to build AI agents, search documents and deliver messages in real time.
-          </p> */}
           <a className="btn-quiet hidden md:inline-flex min-h-11" href="#achievements">
             View achievements
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -241,9 +250,9 @@ export default function SkillsTable() {
           {filters.map((family) => (
             <button key={family} type="button" className="sk-chip" data-family={family}
               aria-pressed={filter === family}
-                onClick={() => chooseFilter(family)}
+              onClick={() => chooseFilter(family)}
             >
-              {family !== "All" && <i className={family === RECENT ? "sk-new" : "sk-swatch"} aria-hidden="true" />}
+              {family !== CORE && family !== "All" && <i className={family === RECENT ? "sk-new" : "sk-swatch"} aria-hidden="true" />}
               {family} <small>{skillsFor(family).length}</small>
             </button>
           ))}
@@ -251,7 +260,7 @@ export default function SkillsTable() {
 
         <div className="sk-mobile">
           <label>
-            <select aria-label="Filter skills by family" value={choice ?? RECENT}
+            <select aria-label="Filter skills by family" value={filter}
               onChange={(event) => chooseFilter(event.target.value)}>
               {filters.map(family => (
                 <option value={family} key={family}>
@@ -263,15 +272,15 @@ export default function SkillsTable() {
               <path d="m3 6 5 5 5-5" />
             </svg>
           </label>
-          <button type="button" className="btn-quiet" onClick={() => chooseFilter(filter === "All" ? RECENT : "All")}>
-            {choice === "All" ? "Show recent" : `View all ${SKILLS_LIST.length}`}
+          <button type="button" className="btn-quiet" onClick={() => chooseFilter(filter === "All" ? CORE : "All")}>
+            {filter === "All" ? "Show core" : `View all ${SKILLS_LIST.length}`}
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <path d={choice === "All" ? "M2 8h12" : "M2 8h12M8 2v12"} />
+              <path d={filter === "All" ? "M2 8h12" : "M2 8h12M8 2v12"} />
             </svg>
           </button>
         </div>
 
-        <div className={filter === "All" ? "sk-body" : "sk-body sk-filtered"} data-default={choice === null || undefined} data-recent-only={filter === RECENT || undefined}>
+        <div className={filter === "All" ? "sk-body" : "sk-body sk-filtered"} data-recent-only={filter === RECENT || undefined}>
           <ul className="sk-grid" ref={grid} aria-label="Skills"
             onKeyDown={(event) => {
               if (event.key === "Escape") setPinned(false);
@@ -287,7 +296,7 @@ export default function SkillsTable() {
               }
             }}>
             {skills.map((skill) => (
-              <li key={skill.num} data-num={skill.num} data-family={skill.family} data-recent={skill.isRecent}>
+              <li key={skill.num} data-num={skill.num} data-family={skill.family}>
                 <button type="button" className="sk-tile"
                   onClick={(event) => select(skill, event.detail === 0)}
                   onPointerEnter={(event) => {
