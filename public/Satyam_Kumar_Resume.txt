@@ -1,34 +1,44 @@
-SATYAM KUMAR
-9582906377 | satyamkmr37@gmail.com | linkedin.com/in/satyamk001 | satyamkumar.site | github.com/satyamk001
-SUMMARY
-Software engineer at MapmyIndia since July 2025. I build backend services with Node.js, TypeScript and Redis. My work helped pages load 40% faster. I also built Byline, a Python research agent that combines keyword, vector and graph search to answer questions with verifiable newsletter citations.
+Satyam Kumar
+AI Full Stack Engineer
+Delhi, India | +91 9582906377 | satyamkmr37@gmail.com
+satyamkumar.site | linkedin.com/in/satyamk001 | github.com/satyamk001
+
+PROFESSIONAL SUMMARY
+Software engineer at MapmyIndia building TypeScript and Node.js services. Built Byline, a Python research agent that answers questions across three newsletters, and a Next.js interface that lets readers compare the source passages behind each answer.
+
 TECHNICAL SKILLS
-Languages: JavaScript, TypeScript, Python, C++, SQL
-Agentic AI / GenAI: RAG, hybrid retrieval, reciprocal rank fusion, knowledge graphs, MCP, LangGraph, LangChain, tool calling, multi-agent systems, LLM evaluations, pgvector, Memgraph, Inngest
-Backend: Node.js, Express.js, NestJS, FastAPI, REST APIs, Event-Driven Architecture, Microservices
-Frontend: Angular, React.js, Next.js
-Databases & Tools: MySQL, PostgreSQL, MongoDB, Redis, Apache Kafka, RabbitMQ, Docker, Git, CI/CD, Socket.IO, WebRTC, Razorpay
-EXPERIENCE
-MapmyIndia — Associate Software Developer	July 2025 – Present
-•Applied security best practices including input validation, error handling, and modular architecture to improve code quality and maintainability.
-•Optimized frontend and backend pipelines, achieving 40% faster page loads and reducing server error rates.
-•Implemented Redis for temporary data storage and task queuing, offloading workload from the main database.
-Comely Enterprises Pvt. Ltd. — Full Stack Developer Intern	Jan 2025 – May 2025
-•Built and maintained scalable cross-platform applications using Angular, AngularJS, React Native, Express.js, Redis, and MySQL; improved development efficiency by 25% through modular, reusable code.
-•Designed and deployed secure RESTful APIs with Node.js and Express.js, reducing response times by 30% and ensuring high reliability under concurrent load.
+Languages | TypeScript, JavaScript, Python, SQL
+Frontend | React, Next.js, Angular, React Native, HTML, CSS
+Backend | Node.js, Express.js, NestJS, FastAPI, REST APIs, Socket.IO, Inngest
+Applied AI | Retrieval-augmented generation (RAG), LLM agents, LangGraph, LangSmith, MCP, tool calling
+Data and tools | PostgreSQL, pgvector, Memgraph, Redis, MySQL, Kafka, Git, Docker, CI/CD
+
+PROFESSIONAL EXPERIENCE
+Associate Software Developer | MapmyIndia | Jul 2025 - Present
+- Optimized frontend code and Node.js request handling, helping pages load 40% faster.
+- Cached frequent reads in Redis and queued background jobs to reduce database load.
+- Reduced server errors by validating API inputs and handling failures in Node.js services.
+Full Stack Developer Intern | Comely Enterprises Pvt. Ltd. | Jan 2025 - May 2025
+- Cut REST API response times by 30% with Redis caching and MySQL indexes.
+- Built and deployed REST endpoints with Node.js and Express.js for web and mobile clients.
+- Developed web and mobile apps with Angular and React Native. Reusing components across features improved development efficiency by 25%.
+
 PROJECTS
-Byline — Newsletter Research Agent	Python · FastAPI · Inngest · PostgreSQL · pgvector · Memgraph · MCP
-•Built a research agent that answers questions across three newsletters with citations. Used Inngest to import RSS feeds and preserve article versions so readers can verify answers after edits.
-•Combined full-text, vector and graph search with reciprocal rank fusion. Checked extracted quotes against the original articles before linking claims to authors and topics in Memgraph.
-•Exposed research and weekly digests via MCP. Stopped searches at budget limits or when no new passages surfaced.
-DevAgent — Multi-Agent Coding Assistant	LangGraph · Python · Tool Calling · pytest
-•Built a LangGraph supervisor that routes tasks to planning, coding and review agents. Failed tests send the patch back to the coding agent for another edit.
-•Ran file edits in parallel with the LangGraph Send API. Added checkpoints for human approval and traced agent decisions, latency and token usage with LangSmith.
-KuKu Fun — Real-Time Chat Application	Next.js · Node.js · Socket.IO · PostgreSQL · Redis · Kafka
-•Scaled real-time chat with Socket.IO and a Redis adapter for distributed presence and cross-instance room routing across multiple server instances.
-•Integrated Apache Kafka (SASL/TLS) for async processing of DMs and notifications with graceful degradation to direct delivery; added Redis caching (5-min TTL) and a sliding-window rate limiter (30 DMs/10s).
-API Monitoring & Analytics Platform — SaaS Architecture	Angular · Node.js · RabbitMQ · MongoDB · Docker
-•Architected an event-driven monitoring system with a RabbitMQ producer-consumer pattern, plus Circuit Breakers, Retry Strategies, and Dead Letter Queues for 99.9% message durability; containerized with Docker Compose.
+Byline | Newsletter Research Agent
+- Built a Python research agent with FastAPI that searches three technical newsletters and returns answers linked to the original passages.
+- Combined full-text search in PostgreSQL, vector search in pgvector and graph traversal in Memgraph. Used reciprocal rank fusion to rank the combined results.
+- Created an interactive Next.js walkthrough where readers can follow citations, compare passages and explore the retrieval architecture.
+- Compared four retrieval methods on six questions and seven passages. In this offline test, combining keywords and semantic tags raised Recall@5 from 91.7% to 100%.
+DevAgent | Multi-Agent Coding Assistant
+- Built a LangGraph supervisor that routes tasks to planning, coding and review agents. When pytest fails, the supervisor sends the failure back to the coding agent for another edit.
+- Added human approval checkpoints and traced latency and token usage in LangSmith.
+API Monitoring and Analytics | Event-Driven Microservices
+- Retained 99.9% of monitoring events at peak traffic using RabbitMQ, retries with exponential backoff and a dead-letter queue for failed events.
+KuKu Fun | Real-Time Chat
+- Routed messages across Node.js servers with Socket.IO and Redis for a Next.js chat client.
+- Moved offline notifications to Apache Kafka and added a direct delivery fallback to keep messages flowing between connected users during broker outages.
+
 EDUCATION
-Maharaja Surajmal Institute of Technology, Delhi — B.Tech in Electronics & Communication Engineering	Dec 2021 – May 2025
-Specialization in AI/ML · CGPA: 7.9
+Maharaja Surajmal Institute of Technology, Delhi | Dec 2021 - May 2025
+B.Tech in Electronics and Communication Engineering | CGPA 7.9
+Specialization in Artificial Intelligence and Machine Learning (AI/ML)
