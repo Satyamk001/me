@@ -2,5 +2,8 @@
   command = "npm run build"
   publish = ".next"
 
+[context.production.environment]
+  NEXT_PUBLIC_GA_ID = "G-14QV11P25K"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"

@@ -1,0 +1,74 @@
+.banner {
+  position: fixed;
+  z-index: 49;
+  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto;
+  width: min(390px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: #fffefa;
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: var(--hair), var(--shadow-deep);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.banner[data-visible="false"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+:global(body):has(.banner[data-visible="true"]) {
+  padding-bottom: calc(180px + env(safe-area-inset-bottom));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .banner {
+    transition: opacity .24s, transform .3s var(--ease), visibility .3s;
+  }
+}
+.banner a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.actions {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+}
+.actions button {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.actions button:is(:hover,:focus-visible,[aria-pressed="true"]) {
+  background: var(--ink);
+  color: white;
+}
+.settings {
+  margin-top: 24px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.settings .actions {
+  max-width: 350px;
+}
+@media (max-width: 440px) {
+  .banner {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    font-size: 13px;
+    padding: 14px;
+  }
+  .actions { margin-top: 10px; }
+}

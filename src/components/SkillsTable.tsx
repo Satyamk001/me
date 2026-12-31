@@ -9,6 +9,7 @@ import {
 } from "../data/portfolioData";
 import TechIcon, { getTechIconPath } from "./TechIcon";
 import { playSound } from "../lib/interfaceSounds";
+import { track } from "../lib/analytics";
 import { useNearViewport } from "../lib/useNearViewport";
 
 const CORE = "Core stack";
@@ -205,6 +206,7 @@ export default function SkillsTable() {
 
   function chooseFilter(next: string) {
     if (next === filter) return;
+    track("skill_filter", { family: next });
     playSound("filter");
     if (grid.current && !matchMedia(reduced).matches) {
       for (const tile of tiles(grid.current)) previous.current.set(tile.dataset.num!, tile.getBoundingClientRect());
@@ -215,6 +217,7 @@ export default function SkillsTable() {
   }
 
   function select(skill: SkillElement, keyboard: boolean) {
+    track("skill_select", { skill: skill.name, family: skill.family });
     playSound("select");
     setActive(skill);
     if (small) {

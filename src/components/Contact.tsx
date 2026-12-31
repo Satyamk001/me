@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { getImageProps } from "next/image";
 import { useNearViewport } from "../lib/useNearViewport";
 import { playSound } from "../lib/interfaceSounds";
+import { track } from "../lib/analytics";
 import { PERSONAL_INFO } from "../data/portfolioData";
 
 export default function Contact() {
@@ -20,6 +21,7 @@ export default function Contact() {
     clearTimeout(resetTimer.current);
     try {
       await navigator.clipboard.writeText(PERSONAL_INFO.email);
+      track("email_copy");
       playSound("confirm");
       setCopyStatus("copied");
       resetTimer.current = window.setTimeout(() => setCopyStatus("idle"), 2400);
@@ -380,9 +382,9 @@ export default function Contact() {
           <span></span>
 
           <div className="flex items-center gap-5">
-            {/* <a href="/privacy" className="hover:text-[#0d0d0d] transition-colors">
+            <a href="/privacy" className="cn-top">
               Privacy
-            </a> */}
+            </a>
 
             <a
               href="#hero"

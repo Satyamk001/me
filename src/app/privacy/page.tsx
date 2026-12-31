@@ -1,10 +1,12 @@
 import { pageMetadata } from "../../lib/site";
 import Link from "next/link";
 import { PERSONAL_INFO } from "../../data/portfolioData";
+import { AnalyticsSettings } from "../../components/Analytics";
+import { analyticsEnabled, preview } from "../../lib/analytics";
 
 export const metadata = pageMetadata(
   "/privacy", "Privacy — Satyam Kumar",
-  "How this portfolio stores your sound preference, handles email links and uses hosting logs.",
+  "Manage optional analytics and learn how this portfolio handles browser storage and hosting logs.",
 );
 
 export default function PrivacyPage() {
@@ -25,26 +27,33 @@ export default function PrivacyPage() {
           <h1 className="h2 mt-12">Privacy</h1>
 
           <p className="lede mt-6">
-            This is a personal portfolio. It has no accounts, no forms, no newsletter and no
-            comment section — there is nothing here for you to sign up to.
+            {analyticsEnabled
+              ? "Analytics is optional. You can use the whole site either way and change your choice here at any time."
+              : "Analytics is off. You can browse this portfolio without creating an account."}
           </p>
 
-          <dl className="mt-12 grid text-[14.5px]">
+          <AnalyticsSettings />
+
+          <dl className="mt-10 grid text-[14.5px]">
             {[
               {
                 term: "Cookies and storage",
                 detail:
-                  "This site sets no cookies. If you change the sound setting, your browser saves that preference locally so it applies on your next visit.",
+                  "Your browser saves your sound and analytics preferences locally when storage is available. Clearing site data resets these preferences.",
               },
               {
                 term: "Analytics",
-                detail:
-                  "None. No third-party analytics, tag managers, pixels, heatmaps or session recording scripts are loaded.",
+                detail: preview
+                  ? "This local preview keeps test events in the browser. No Google tag loads and no analytics data leaves the page."
+                  : analyticsEnabled
+                    ? "If you accept, Google Analytics uses first-party cookies to measure visits, referral sources, device types, time on the site and actions such as opening demos or downloading my Resume. Declining stops future measurement and removes this site's analytics cookies. It does not erase earlier reports."
+                    : "This site does not load any analytics scripts.",
               },
               {
                 term: "Third parties",
-                detail:
-                  "Fonts are self-hosted and served from this domain, so no request is made to Google Fonts. No advertising or tracking networks are involved.",
+                detail: analyticsEnabled && !preview
+                  ? <>Google uses IP addresses to estimate city and country. Google Analytics says it does not log or store those addresses. Advertising features are disabled. <a className="underline" href="https://support.google.com/analytics/answer/6004245">Google Analytics data practices</a></>
+                  : "Fonts are hosted on this site. No third-party analytics or advertising scripts load.",
               },
               {
                 term: "Server logs",
@@ -81,7 +90,7 @@ export default function PrivacyPage() {
           </p>
 
           <p className="mt-8 text-xs font-mono text-[#6f6b64]">
-            Last updated 29 December 2026
+            Last updated 31 December 2026
           </p>
         </div>
       </section>

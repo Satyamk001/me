@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { PERSONAL_INFO } from "../data/portfolioData";
 import { siteUrl } from "../lib/site";
+import Analytics from "../components/Analytics";
 import "./globals.css";
 
 const sansFont = Geist({
@@ -47,7 +48,10 @@ export default function RootLayout({
       className={`${sansFont.variable} ${serifFont.variable} ${monoFont.variable}`}
       data-scroll-behavior="smooth"
     >
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

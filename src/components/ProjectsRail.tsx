@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import Link from "next/link";
 import { PROJECTS_LIST, type Project } from "../data/portfolioData";
 import { playSound } from "../lib/interfaceSounds";
+import { track } from "../lib/analytics";
 import { useNearViewport } from "../lib/useNearViewport";
 import TechIcon from "./TechIcon";
 import TapButton from "./TapButton";
@@ -82,13 +83,17 @@ export default function ProjectsRail() {
   function select(index: number, preview = false) {
     cancelHover();
     if (index < 0 || index > last || index === current) return;
-    if (!preview) playSound("panel");
+    if (!preview) {
+      playSound("panel");
+      track("project_open", { project: PROJECTS_LIST[index].title });
+    }
     history.replaceState(null, "", projectHash(index));
     setCurrent(index);
   }
 
   function showDetails(next: ProjectView) {
     cancelHover();
+    track(next === "demo" ? "project_demo" : "case_study", { project: PROJECTS_LIST[current].title });
     const card = projectHash(current);
     const url = `${card}/${next}`;
     if (!view) {

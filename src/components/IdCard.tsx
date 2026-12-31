@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { PERSONAL_INFO as person } from "../data/portfolioData";
 import { attachLanyard, cordPath, mobilePivotY, restingPivotY, strapLength } from "./lanyard";
 import { playSound } from "../lib/interfaceSounds";
+import { track } from "../lib/analytics";
 import ExperienceDuration from "./ExperienceDuration";
 import "./IdCard.css";
 
@@ -109,6 +110,7 @@ export default function IdCard() {
           aria-pressed={flipped}
           onClick={() => {
             playSound("flip");
+            track("id_card_flip", { side: flipped ? "front" : "back" });
             setFlipped((value) => !value);
           }}
         />
